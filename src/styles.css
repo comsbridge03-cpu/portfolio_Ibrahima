@@ -1,0 +1,353 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-highlight: var(--highlight);
+  --color-highlight-hover: var(--highlight-hover);
+  --color-nav-highlight: var(--nav-highlight);
+  --color-nav-highlight-hover: var(--nav-highlight-hover);
+  --color-project-detail-active: var(--project-detail-active);
+  --color-footer-background: var(--footer-background);
+  --color-footer-accent: var(--footer-accent);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --font-heading: var(--font-heading-family);
+  --font-sans: var(--font-body-family);
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.5rem;
+  --font-heading-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --background: oklch(0.984 0.003 247.858); /* #F8FAFC */
+  --bg-alt: var(--muted);
+  --foreground: oklch(0.208 0.042 265.755); /* #0F172A */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.208 0.042 265.755);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.208 0.042 265.755);
+  --primary: oklch(0.379 0.146 265.522); /* #1E3A8A */
+  --primary-foreground: oklch(1 0 0);
+  --footer-background: oklch(0.380529 0.146679 265.523); /* #1C398F */
+  --footer-accent: oklch(0.808081 0.094949 250.906); /* #92C5FC */
+  --secondary: oklch(0.511 0.086 186.391); /* #0F766E */
+  --secondary-foreground: oklch(1 0 0);
+  --highlight: oklch(0.553 0.195 38.402); /* #C2410C */
+  --highlight-hover: oklch(0.47 0.157 37.304); /* #9A3412 */
+  --nav-highlight: var(--highlight);
+  --nav-highlight-hover: var(--highlight-hover);
+  --project-detail-active: oklch(0.380529 0.146679 265.523); /* #1C398F */
+  --on-accent: oklch(1 0 0);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.446 0.043 257.281); /* #475569 */
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.505 0.213 27.518); /* #B91C1C */
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.448 0.119 151.328); /* #166534 */
+  --warning: oklch(0.473 0.137 46.201); /* #92400E */
+  --border: oklch(0.929 0.013 255.508); /* #E2E8F0 */
+  --input: oklch(0.554 0.046 257.417); /* #64748B */
+  --ring: oklch(0.379 0.146 265.522);
+  --shadow-card: 0 1px 2px oklch(0.208 0.042 265.755 / 6%), 0 2px 8px oklch(0.208 0.042 265.755 / 4%);
+  --shadow-card-hover: 0 4px 12px oklch(0.208 0.042 265.755 / 10%), 0 12px 32px oklch(0.208 0.042 265.755 / 8%);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.163 0.032 264.4); /* #0B1120 */
+  --foreground: oklch(0.968 0.007 247.896); /* #F1F5F9 */
+  --card: oklch(0.231 0.037 264.2); /* #151E30 */
+  --card-foreground: oklch(0.968 0.007 247.896);
+  --popover: oklch(0.231 0.037 264.2);
+  --popover-foreground: oklch(0.968 0.007 247.896);
+  --primary: oklch(0.809 0.096 251.813); /* #93C5FD */
+  --primary-foreground: oklch(0.163 0.032 264.4);
+  --footer-background: oklch(0.808081 0.094949 250.906); /* #92C5FC */
+  --secondary: oklch(0.855 0.138 181.071); /* #5EEAD4 */
+  --secondary-foreground: oklch(0.163 0.032 264.4);
+  --highlight: oklch(0.75 0.166 50.4); /* #FB923C */
+  --highlight-hover: oklch(0.837 0.116 54.3); /* #FDBA74 */
+  --nav-highlight: color-mix(in oklch, var(--highlight) 50%, var(--background));
+  --nav-highlight-hover: color-mix(in oklch, var(--highlight-hover) 40%, var(--background));
+  --project-detail-active: oklch(0.380529 0.146679 265.523); /* #1C398F */
+  --on-accent: oklch(0.163 0.032 264.4);
+  --muted: oklch(0.29 0.04 263);
+  --muted-foreground: oklch(0.78 0.035 256); /* #A8B5C8 */
+  --accent: oklch(0.29 0.04 263);
+  --accent-foreground: oklch(0.968 0.007 247.896);
+  --destructive: oklch(0.711 0.166 22.216); /* #F87171 */
+  --destructive-foreground: oklch(0.163 0.032 264.4);
+  --success: oklch(0.8 0.182 151.711); /* #4ADE80 */
+  --warning: oklch(0.837 0.164 84.429); /* #FBBF24 */
+  --border: oklch(0.321 0.042 263.5); /* #263248 */
+  --input: oklch(0.554 0.046 257.417);
+  --ring: oklch(0.809 0.096 251.813);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 30%);
+  --shadow-card-hover: 0 8px 24px oklch(0 0 0 / 40%);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-padding-top: 80px;
+    scroll-behavior: smooth;
+  }
+  @keyframes section-navigation-highlight {
+    from { box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--highlight) 65%, transparent); }
+    to { box-shadow: inset 0 0 0 0 transparent; }
+  }
+  section[id]:target {
+    animation: section-navigation-highlight 1.1s ease-out;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body-family);
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading-family);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 280ms ease-out, transform 280ms ease-out;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { transform: none; transition: opacity 150ms linear; }
+  .node-pulse { animation: none !important; }
+  section[id]:target {
+    animation: none;
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--highlight) 45%, transparent);
+  }
+}
+@keyframes node-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.9; }
+}
+.node-pulse { animation: node-pulse 3.2s ease-in-out infinite; }
+
+@keyframes network-ring-reveal {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes network-link-draw {
+  0% { opacity: 0; stroke-dashoffset: 1; }
+  100% { opacity: 1; stroke-dashoffset: 0; }
+}
+
+@keyframes network-clockwise {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes network-counterclockwise {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes network-skill-highlight {
+  0%, 9% { opacity: 0.9; }
+  15%, 100% { opacity: 0; }
+}
+
+.network-ring {
+  opacity: 0;
+  animation: network-ring-reveal 700ms ease-out both;
+}
+.network-link {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke 220ms ease, filter 220ms ease, opacity 220ms ease;
+  animation: network-link-draw 620ms cubic-bezier(.22,.61,.36,1) both;
+}
+.network-node.is-active .network-link {
+  stroke: var(--highlight);
+  filter: drop-shadow(0 0 1.2px var(--highlight));
+  opacity: 1;
+}
+.network-node {
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+  animation: network-clockwise 32s linear infinite;
+}
+.network-skill-orbit {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+  animation: network-clockwise 32s linear infinite;
+}
+.network-skill-position { z-index: 2; }
+.network-skill {
+  display: inline-flex;
+  min-height: 44px;
+  max-width: 8.5rem;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background-color: var(--card);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  padding: 0.45rem 0.65rem;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  transition: color 220ms ease, background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+.network-skill::after {
+  position: absolute;
+  inset: -2px;
+  border: 1px solid var(--highlight);
+  border-radius: inherit;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--highlight) 35%, transparent);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: network-skill-highlight 32s linear infinite;
+  animation-delay: inherit;
+}
+.network-skill:hover,
+.network-skill:focus-visible,
+.network-skill.is-active {
+  color: var(--highlight);
+  border-color: var(--highlight);
+  background-color: color-mix(in srgb, var(--highlight) 12%, var(--card));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--highlight) 35%, transparent);
+  transform: scale(1.08);
+  outline: none;
+}
+.network-skill-counter {
+  display: inline-block;
+  animation: network-counterclockwise 32s linear infinite;
+}
+.network-skill-community {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+  text-align: center;
+}
+.network-center {
+  z-index: 1;
+}
+
+@media (max-width: 639px) {
+  .network-skill {
+    max-width: min(6.5rem, 34vw);
+    min-height: 40px;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.6875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .network-ring,
+  .node-pulse,
+  .network-node,
+  .network-skill-orbit,
+  .network-skill-counter,
+  .network-skill-position {
+    animation: none !important;
+  }
+  .network-skill::after { animation: none; }
+  .network-ring,
+  .network-link {
+    opacity: 1;
+  }
+  .network-skill,
+  .network-node.is-active .network-link {
+    transition-duration: 1ms;
+  }
+}

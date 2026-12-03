@@ -11,6 +11,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { RichText } from "@/components/site/RichText";
 import { ContactForm } from "@/components/site/ContactForm";
 import { skillIcons } from "@/components/site/icons";
+import { CertificationsSection, ProfileStatusBadge } from "@/components/site/PortfolioHighlights";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -40,6 +41,7 @@ function Index() {
             </p>
             <h1 className="mt-6 text-4xl font-bold md:text-5xl lg:text-[56px]">{profil.nom}</h1>
             <p className="mt-3 font-heading text-xl font-semibold text-primary md:text-2xl">{profil.titre}</p>
+            <ProfileStatusBadge />
             <p className="mt-5 max-w-[60ch] text-base text-muted-foreground md:text-lg">{profil.accroche}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#projets" className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground transition-opacity hover:opacity-90">
@@ -54,13 +56,13 @@ function Index() {
         </div>
       </section>
 
-      <Section id="a-propos" eyebrow="01" title="À propos" muted compact titleFrame>
+      <Section id="a-propos" eyebrow="01" title="Ã€ propos" muted compact titleFrame>
         <Reveal className="w-full space-y-4 rounded-2xl border border-white/25 bg-footer-background p-6 text-base text-white shadow-card transition-shadow hover:shadow-card-hover md:space-y-5 md:p-8">
           {profil.aPropos.map((p) => <AboutParagraph key={p} text={p} />)}
         </Reveal>
       </Section>
 
-      <Section id="competences" eyebrow="02" title="Compétences" intro="Les outils que j'utilise, regroupés par domaine.">
+      <Section id="competences" eyebrow="02" title="CompÃ©tences" intro="Les outils que j'utilise, regroupÃ©s par domaine.">
         <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {competences.map((cat, idx) => (
             <li key={cat.categorie}>
@@ -87,9 +89,9 @@ function Index() {
         </ul>
       </Section>
 
-      <Section id="projets" eyebrow="03" title="Projets" intro="Une sélection de projets académiques et personnels." royal>
+      <Section id="projets" eyebrow="03" title="Projets" intro="Une sÃ©lection de projets acadÃ©miques et personnels." royal>
         {projets.length === 0 ? (
-          <p className="text-white/80">Les projets seront bientôt présentés ici.</p>
+          <p className="text-white/80">Les projets seront bientÃ´t prÃ©sentÃ©s ici.</p>
         ) : (
           <ul className="grid auto-rows-fr gap-6 md:grid-cols-2 lg:grid-cols-3">
             {projets.map((p) => (
@@ -122,9 +124,9 @@ function Index() {
                         params={{ slug: p.slug }}
                         className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white transition-colors duration-200 active:border-white active:bg-white active:text-project-detail-active"
                       >
-                        Détail <span className="sr-only">: {p.titre}</span> <ArrowRight className="h-4 w-4" aria-hidden />
+                        DÃ©tail <span className="sr-only">: {p.titre}</span> <ArrowRight className="h-4 w-4" aria-hidden />
                       </Link>
-                      {p.demoUrl && <a href={p.demoUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-white/25 px-4 text-sm font-semibold text-white hover:bg-white/10"><ExternalLink className="h-4 w-4" aria-hidden /> Démo</a>}
+                      {p.demoUrl && <a href={p.demoUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-white/25 px-4 text-sm font-semibold text-white hover:bg-white/10"><ExternalLink className="h-4 w-4" aria-hidden /> DÃ©mo</a>}
                       {p.codeUrl && <a href={p.codeUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-white/25 px-4 text-sm font-semibold text-white hover:bg-white/10"><Code2 className="h-4 w-4" aria-hidden /> Code</a>}
                     </div>
                   </div>
@@ -135,7 +137,7 @@ function Index() {
         )}
       </Section>
 
-      <Section id="parcours" eyebrow="04" title="Expériences et formations">
+      <Section id="parcours" eyebrow="04" title="ExpÃ©riences et formations">
         <ol className="relative space-y-8 border-l border-border pl-8 md:ml-4">
           {experiences.map((e) => {
             const Icon = e.type === "Formation" ? GraduationCap : Briefcase;
@@ -152,7 +154,7 @@ function Index() {
                     <span className="text-muted-foreground">{e.periode}</span>
                   </div>
                   <h3 className="mt-3 text-xl font-semibold md:text-2xl">{e.intitule}</h3>
-                  <p className="mt-1 text-muted-foreground">{e.organisation} · {e.lieu}</p>
+                  <p className="mt-1 text-muted-foreground">{e.organisation} Â· {e.lieu}</p>
                   {e.description && <RichText text={e.description} className="mt-4 space-y-2" />}
                 </Reveal>
               </li>
@@ -161,7 +163,9 @@ function Index() {
         </ol>
       </Section>
 
-      <Section id="contact" eyebrow="05" title="Contact" intro="Un stage, un emploi ou un projet ? Écrivez-moi, je vous réponds rapidement." muted>
+      <CertificationsSection />
+
+      <Section id="contact" eyebrow="06" title="Contact" intro="Un stage, un emploi ou un projet ? Ã‰crivez-moi, je vous rÃ©ponds rapidement." muted>
         <div className="grid gap-8 lg:grid-cols-12">
           <Reveal className="space-y-4 lg:col-span-5">
             <ContactItem icon={<Mail className="h-5 w-5" aria-hidden />} label="E-mail" href={`mailto:${profil.email}`} value={profil.email} />
@@ -174,7 +178,7 @@ function Index() {
             )}
             {profil.cvUrl && (
               <a href={profil.cvUrl} download className="inline-flex h-11 items-center gap-2 rounded-lg bg-highlight px-5 font-semibold text-on-accent hover:bg-highlight-hover">
-                <Download className="h-4 w-4" aria-hidden /> Télécharger mon CV
+                <Download className="h-4 w-4" aria-hidden /> TÃ©lÃ©charger mon CV
               </a>
             )}
           </Reveal>
@@ -214,3 +218,4 @@ function ContactItem({ icon, label, value, href, external }: { icon: ReactNode; 
     <div className="flex items-center gap-4 rounded-2xl border border-border bg-background p-4">{body}</div>
   );
 }
+

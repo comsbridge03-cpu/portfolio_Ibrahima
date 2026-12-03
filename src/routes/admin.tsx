@@ -73,7 +73,7 @@ type Tab = (typeof tabs)[number];
 function AdminPage() {
   const supabase = getSupabase();
   const [userId, setUserId] = useState<string | null>(null);
-  const [access, setAccess] = useState<"loading" | "signed-out" | "denied" | "allowed">("loading");
+  const [access, setAccess] = useState<"loading" | "signed-out" | "setup-password" | "denied" | "allowed">("loading");
   const [tab, setTab] = useState<Tab>("Vue dâ€™ensemble");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -148,6 +148,11 @@ function AdminPage() {
       return;
     }
     if (!data) {
+      const { data: userResult, error: userError } = await supabase.auth.getUser();
+      if (!userError && userResult.user?.email?.toLowerCase() === "tontonkhalil2003@gmail.com") {
+        setAccess("setup-password");
+        return;
+      }
       setAccess("denied");
       return;
     }
@@ -200,6 +205,32 @@ function AdminPage() {
     setBusy(false);
   }
 
+  async function requestInitialAdminLink() {
+    if (!supabase) return { ok: false, message: getSupabaseConfigError() ?? "Configuration Supabase indisponible." };
+    setBusy(true);
+    const { error: linkError } = await supabase.auth.signInWithOtp({
+      email: "tontonkhalil2003@gmail.com",
+      options: { emailRedirectTo: window.location.origin + "/admin", shouldCreateUser: true },
+    });
+    setBusy(false);
+    if (linkError) return { ok: false, message: "Le lien securise ne peut pas etre envoye. Verifie les reglages e-mail Supabase." };
+    return { ok: true, message: "Un lien de verification a ete envoye a ton adresse. Ouvre-le pour choisir ton mot de passe." };
+  }
+
+  async function finishInitialAdminSetup(password: string, confirmation: string) {
+    if (!supabase) return;
+    if (password.length < 12) { setError("Choisis un mot de passe avec au moins 12 caracteres."); return; }
+    if (password !== confirmation) { setError("Les deux mots de passe ne correspondent pas."); return; }
+    setBusy(true);
+    setError("");
+    const { error: passwordError } = await supabase.auth.updateUser({ password });
+    if (passwordError) { setError("Impossible d enregistrer le mot de passe. Ouvre a nouveau le lien de verification."); setBusy(false); return; }
+    const { data: claimed, error: claimError } = await supabase.rpc("claim_initial_admin");
+    if (claimError || !claimed) { setError("Le premier compte Admin ne peut plus etre active."); setBusy(false); return; }
+    try { await loadData(); setAccess("allowed"); }
+    catch (cause) { setError(errorMessage(cause)); setAccess("allowed"); }
+    finally { setBusy(false); }
+  }
   async function saveResource(
     draft: ResourceDraft,
     file: File | null,
@@ -419,7 +450,10 @@ function AdminPage() {
   const skillOptions = uniqueValues(classifications.map((item) => item.skill));
 
   if (access === "loading") return <CenteredCard>VÃ©rification de lâ€™accÃ¨sâ€¦</CenteredCard>;
-  if (access === "signed-out") return <LoginCard onSubmit={signIn} busy={busy} error={error} />;
+  if (access === "signed-out")
+    return <LoginCard onSubmit={signIn} onRequestInitialAdminLink={requestInitialAdminLink} busy={busy} error={error} />;
+  if (access === "setup-password")
+    return <InitialAdminPasswordCard onSubmit={finishInitialAdminSetup} busy={busy} error={error} />;
   if (access === "denied")
     return (
       <CenteredCard>
@@ -724,70 +758,75 @@ function AdminPage() {
   );
 }
 
-function LoginCard({
-  onSubmit,
-  busy,
-  error,
-}: {
+function LoginCard({ onSubmit, onRequestInitialAdminLink, busy, error }: {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onRequestInitialAdminLink: () => Promise<{ ok: boolean; message: string }>;
   busy: boolean;
   error: string;
 }) {
   const configError = getSupabaseConfigError();
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkMessage, setLinkMessage] = useState("");
+  const [linkError, setLinkError] = useState("");
+  async function requestLink() {
+    setLinkBusy(true); setLinkMessage(""); setLinkError("");
+    const result = await onRequestInitialAdminLink();
+    if (result.ok) setLinkMessage(result.message); else setLinkError(result.message);
+    setLinkBusy(false);
+  }
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4 py-12">
       <div className="w-full max-w-md rounded-3xl border border-border bg-background p-8 shadow-card">
-        <a href="/" className="text-sm font-semibold text-muted-foreground hover:text-foreground">
-          â† Retour au portfolio
-        </a>
-        <div className="mt-7 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-          <ShieldCheck className="h-6 w-6" />
-        </div>
+        <a href="/" className="text-sm font-semibold text-muted-foreground hover:text-foreground">Retour au portfolio</a>
+        <div className="mt-7 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><ShieldCheck className="h-6 w-6" /></div>
         <h1 className="mt-5 font-heading text-3xl font-bold">Connexion admin</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Connecte-toi avec le compte administrateur du portfolio.
-        </p>
-        {(error || configError) && (
-          <p role="alert" className="mt-5 rounded-xl bg-destructive/5 p-3 text-sm text-destructive">
-            {configError ?? error}
-          </p>
-        )}
+        <p className="mt-2 text-sm text-muted-foreground">Connecte-toi avec le compte administrateur du portfolio.</p>
+        {(error || configError) && <p role="alert" className="mt-5 rounded-xl bg-destructive/5 p-3 text-sm text-destructive">{configError ?? error}</p>}
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
-          <Field label="Adresse e-mail">
-            <input
-              name="email"
-              type="email"
-              autoComplete="username"
-              required
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Mot de passe">
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              minLength={8}
-              className={inputClass}
-            />
-          </Field>
-          <button
-            disabled={busy || Boolean(configError)}
-            className={`${primaryButton} w-full justify-center`}
-          >
-            {busy ? "Connexionâ€¦" : "Se connecter"}
-          </button>
+          <Field label="Adresse e-mail"><input name="email" type="email" autoComplete="username" required className={inputClass} /></Field>
+          <Field label="Mot de passe"><input name="password" type="password" autoComplete="current-password" required minLength={8} className={inputClass} /></Field>
+          <button disabled={busy || Boolean(configError)} className={primaryButton + " w-full justify-center"}>{busy ? "Connexion..." : "Se connecter"}</button>
         </form>
-        <p className="mt-5 text-xs text-muted-foreground">
-          Les comptes sont crÃ©Ã©s et autorisÃ©s par lâ€™administrateur. Il nâ€™y a pas dâ€™inscription
-          publique.
-        </p>
+        <div className="mt-6 border-t border-border pt-5">
+          <p className="text-sm font-semibold">Premier acces ?</p>
+          <p className="mt-1 text-xs text-muted-foreground">Le lien securise est reserve a tontonkhalil2003@gmail.com. Apres verification, tu choisiras ton propre mot de passe.</p>
+          <button type="button" onClick={() => void requestLink()} disabled={linkBusy || busy || Boolean(configError)} className={secondaryButton + " mt-3 w-full justify-center"}>{linkBusy ? "Envoi..." : "Recevoir le lien de configuration"}</button>
+          {linkMessage && <p role="status" className="mt-3 text-sm text-emerald-700">{linkMessage}</p>}
+          {linkError && <p role="alert" className="mt-3 text-sm text-destructive">{linkError}</p>}
+        </div>
+        <p className="mt-5 text-xs text-muted-foreground">Seule l?adresse autorisee peut obtenir les droits Admin. Apres activation, connecte-toi avec le mot de passe choisi.</p>
       </div>
     </div>
   );
 }
 
+function InitialAdminPasswordCard({ onSubmit, busy, error }: {
+  onSubmit: (password: string, confirmation: string) => void;
+  busy: boolean;
+  error: string;
+}) {
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    onSubmit(String(values.get("new-password")), String(values.get("confirm-password")));
+  }
+  return (
+    <div className="flex min-h-[80vh] items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md rounded-3xl border border-border bg-background p-8 shadow-card">
+        <a href="/" className="text-sm font-semibold text-muted-foreground hover:text-foreground">Retour au portfolio</a>
+        <div className="mt-7 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><ShieldCheck className="h-6 w-6" /></div>
+        <h1 className="mt-5 font-heading text-3xl font-bold">Choisis ton mot de passe Admin</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Ton adresse a ete verifiee. Choisis un mot de passe fort pour terminer l?activation.</p>
+        {error && <p role="alert" className="mt-5 rounded-xl bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <Field label="Nouveau mot de passe"><input name="new-password" type="password" autoComplete="new-password" required minLength={12} className={inputClass} /></Field>
+          <Field label="Confirmer le mot de passe"><input name="confirm-password" type="password" autoComplete="new-password" required minLength={12} className={inputClass} /></Field>
+          <button disabled={busy} className={primaryButton + " w-full justify-center"}>{busy ? "Activation..." : "Enregistrer et ouvrir l?Admin"}</button>
+        </form>
+      </div>
+    </div>
+  );
+}
 function Overview({
   resources,
   certificates,

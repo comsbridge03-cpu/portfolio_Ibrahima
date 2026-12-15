@@ -102,7 +102,12 @@ const projectFields: ContentEditorField[] = [
   { name: "description", label: "Description détaillée", type: "textarea", required: true },
   {
     name: "outils",
-    label: "Outils ou compétences mobilisés (un par ligne)",
+    label: "Outils mobilisés (un par ligne)",
+    type: "list",
+  },
+  {
+    name: "competences",
+    label: "Compétences (une par ligne)",
     type: "list",
   },
   { name: "imageUrl", label: "URL ou chemin de l’image", optional: true },
@@ -1261,6 +1266,7 @@ const emptyProject = {
   resume: "",
   description: "",
   outils: [],
+  competences: [],
 };
 const emptyExperience = {
   type: "Expérience",

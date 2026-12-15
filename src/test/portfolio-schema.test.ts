@@ -27,6 +27,29 @@ describe("portfolio content schema", () => {
     ]);
   });
 
+  it("includes the COM’S BRIDGE project details and official logo", () => {
+    const project = initialPortfolioContent.projets.find(({ slug }) => slug === "coms-bridge");
+
+    expect(project).toMatchObject({
+      titre: "COM’S BRIDGE",
+      contexte: "Communication digitale et marketing",
+      imageUrl: "/projects/coms-bridge-logo.jpg",
+      imageAlt: "Logo officiel de COM’S BRIDGE",
+      imageFit: "contain",
+      outils: [],
+      competences: [
+        "Community Management",
+        "Création de contenu",
+        "Communication digitale",
+        "Gestion des réseaux sociaux",
+      ],
+    });
+    expect(project?.description).toContain("Chargé de communication digitale");
+    expect(project?.description).toContain("Création et configuration des comptes professionnels");
+    expect(project?.description).toContain("Élaboration de publications adaptées");
+    expect(portfolioContentSchema.safeParse(initialPortfolioContent).success).toBe(true);
+  });
+
   it("rejects malformed project slugs and unsupported skill icons", () => {
     const invalidProject: unknown = {
       ...initialPortfolioContent,

@@ -140,16 +140,30 @@ function ProjectPage() {
 function ProjectDetailsAside({ project }: { project: PortfolioContent["projets"][number] }) {
   return (
     <aside className="space-y-6 lg:col-span-4">
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
-        <h2 className="text-xl font-semibold">Outils</h2>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {project.outils.map((o) => (
-            <li key={o} className="rounded-lg bg-muted px-2 py-1 text-sm">
-              {o}
-            </li>
-          ))}
-        </ul>
-      </div>
+      {project.outils.length > 0 && (
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
+          <h2 className="text-xl font-semibold">Outils</h2>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {project.outils.map((o) => (
+              <li key={o} className="rounded-lg bg-muted px-2 py-1 text-sm">
+                {o}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {project.competences && project.competences.length > 0 && (
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
+          <h2 className="text-xl font-semibold">Compétences</h2>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {project.competences.map((competence) => (
+              <li key={competence} className="rounded-lg bg-muted px-2 py-1 text-sm">
+                {competence}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {(project.demoUrl || project.codeUrl) && (
         <div className="flex flex-wrap gap-2">
           {project.demoUrl && (

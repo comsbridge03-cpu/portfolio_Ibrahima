@@ -29,7 +29,7 @@ export interface Skill { nom: string; icone: IconName; niveau?: "Débutant" | "I
 export interface SkillCategory { categorie: string; competences: Skill[] }
 export interface Project {
   slug: string; titre: string; contexte: string; resume: string; description: string;
-  outils: string[]; imageUrl?: string; imageAlt?: string; imageFit?: "contain";
+  outils: string[]; competences?: string[]; imageUrl?: string; imageAlt?: string; imageFit?: "contain";
   imageWidth?: number; imageHeight?: number; demoUrl?: string; codeUrl?: string;
   imageDetailLayout?: "poster";
 }
@@ -169,6 +169,34 @@ export const projets: Project[] = [
     imageWidth: 768,
     imageHeight: 960,
     imageDetailLayout: "poster",
+  },
+  {
+    slug: "coms-bridge",
+    titre: "COM’S BRIDGE",
+    contexte: "Communication digitale et marketing",
+    resume:
+      "Projet entrepreneurial d'agence de communication spécialisée dans la communication digitale, la création graphique, la production audiovisuelle et la stratégie marketing.",
+    description: `Rôle : Chargé de communication digitale
+
+Projet entrepreneurial d'agence de communication spécialisée dans la communication digitale, la création graphique, la production audiovisuelle et la stratégie marketing.
+
+Missions :
+- Création et configuration des comptes professionnels sur les réseaux sociaux
+- Configuration et optimisation des profils numériques
+- Création et conception de contenus digitaux
+- Élaboration de publications adaptées aux différentes plateformes`,
+    outils: [],
+    competences: [
+      "Community Management",
+      "Création de contenu",
+      "Communication digitale",
+      "Gestion des réseaux sociaux",
+    ],
+    imageUrl: "/projects/coms-bridge-logo.jpg",
+    imageAlt: "Logo officiel de COM’S BRIDGE",
+    imageFit: "contain",
+    imageWidth: 959,
+    imageHeight: 959,
   },
 ];
 

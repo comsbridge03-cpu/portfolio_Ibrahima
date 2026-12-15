@@ -34,6 +34,7 @@ export const projectSchema = z.object({
   resume: z.string(),
   description: z.string(),
   outils: z.array(z.string()),
+  competences: z.array(z.string()).optional(),
   imageUrl: z.string().optional(),
   imageAlt: z.string().optional(),
   imageFit: z.literal("contain").optional(),

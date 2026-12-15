@@ -64,13 +64,19 @@ export function ContactForm() {
         <input id="f-site" name="site" tabIndex={-1} autoComplete="off" />
       </div>
       <input type="hidden" name="started" value={startedAt.current} />
-      <button type="submit" disabled={status === "pending"} className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60">
-        Envoyer
+      <button
+        type="submit"
+        disabled={status === "pending"}
+        className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+      >
+        Vérifier le formulaire
       </button>
       <div role="status" aria-live="polite">
         {status === "pending" && (
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Info className="h-4 w-4 shrink-0" aria-hidden /> L'envoi des messages sera activé à l'étape 2.
+            <Info className="h-4 w-4 shrink-0" aria-hidden /> Votre message n’a pas été envoyé : ce
+            formulaire n’est pas encore opérationnel. Vous pouvez me joindre par e-mail ou sur
+            WhatsApp.
           </p>
         )}
       </div>

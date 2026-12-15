@@ -1,13 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { Download, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { profil, sections } from "@/content/portfolio";
+import { usePortfolioContent } from "@/lib/portfolio-content-context";
 import { ThemeToggle } from "./ThemeToggle";
 
 const navButtonClass =
   "inline-flex min-h-11 items-center justify-center rounded-full border border-nav-highlight bg-nav-highlight px-4 text-sm font-medium text-white shadow-sm transition-all duration-200 ease-out hover:scale-[1.03] hover:border-nav-highlight-hover hover:bg-nav-highlight-hover hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100";
 
 export function Header() {
+  const { profil, sections } = usePortfolioContent();
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;

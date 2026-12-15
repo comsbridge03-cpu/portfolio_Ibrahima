@@ -1,9 +1,29 @@
-// Contenu initial du portfolio. Étape 2 : ces données passeront dans la base Lovable Cloud.
+// Données initiales d’import. Le site public lit le contenu courant depuis Supabase.
 export type IconName =
-  | "pen-tool" | "image" | "figma" | "film" | "clapperboard" | "scissors"
-  | "video" | "layout-dashboard" | "megaphone" | "palette" | "calendar-clock"
-  | "bar-chart-3" | "target" | "kanban" | "message-square" | "list-checks"
-  | "check-square" | "file-text" | "cloud" | "notebook-pen";
+  | "pen-tool"
+  | "image"
+  | "figma"
+  | "film"
+  | "clapperboard"
+  | "scissors"
+  | "video"
+  | "layout-dashboard"
+  | "megaphone"
+  | "palette"
+  | "calendar-clock"
+  | "bar-chart-3"
+  | "target"
+  | "kanban"
+  | "message-square"
+  | "list-checks"
+  | "check-square"
+  | "file-text"
+  | "cloud"
+  | "notebook-pen"
+  | "capcut"
+  | "filmora"
+  | "davinci-resolve"
+  | "premiere-pro";
 
 export interface Skill { nom: string; icone: IconName; niveau?: "Débutant" | "Intermédiaire" | "Avancé" }
 export interface SkillCategory { categorie: string; competences: Skill[] }
@@ -22,7 +42,7 @@ export interface SocialLink { nom: string; url: string }
 export const profil = {
   nom: "Ibrahima Ndiaye",
   initiales: "IN",
-  titre: "Référent Digital",
+  titre: "Référent digital",
   localisation: "Dakar, Sénégal",
   accroche:
     "Communication digitale, design graphique et production audiovisuelle : je crée des contenus qui valorisent les talents et les projets.",
@@ -32,15 +52,15 @@ export const profil = {
   photoAlt: "Portrait d'Ibrahima Ndiaye",
   cvUrl: undefined as string | undefined,
   aPropos: [
-    "Mon parcours est marqué par la curiosité, la créativité et une volonté constante d'apprendre et d'évoluer.",
-    "Après l'obtention de mon **baccalauréat littéraire (L)** au lycée Ababacar Sy de Tivaouane, j'ai poursuivi mes études à Thiès, où j'ai préparé un **BTS** en Management des Produits et Services Culturels. Cette formation m'a permis de développer mon intérêt pour la culture, la valorisation des talents, la gestion de projets et la promotion des initiatives culturelles.",
-    "Animé par l'envie d'élargir mes compétences et de découvrir de nouvelles perspectives professionnelles, j'ai ensuite rejoint **Sonatel Academy**, l'École du Code à Dakar, où je suis actuellement en formation de **Référent Digital**. J'y développe des compétences polyvalentes en communication digitale, création de contenu, design graphique, production audiovisuelle et gestion de projets numériques.",
-    "Passionné par les nouvelles technologies et les opportunités qu'offre le numérique, je m'intéresse particulièrement à la manière dont le digital peut contribuer à valoriser les talents, renforcer la visibilité des initiatives et donner vie à des projets innovants.",
-    "Curieux, créatif et motivé par l'apprentissage continu, je m'investis dans chaque projet avec rigueur, esprit d'équipe et sens de l'organisation. J'aime associer créativité, réflexion et maîtrise des outils numériques pour concevoir des contenus pertinents et des solutions adaptées aux besoins.",
-    "Mon ambition est de mettre mes compétences au service de projets innovants, de contribuer à la transformation numérique et de continuer à construire un parcours professionnel riche en expériences et en opportunités.",
+    "Mon parcours est guidé par la curiosité, la créativité et l'envie d'apprendre.",
+    "Après mon **baccalauréat littéraire** au lycée Ababacar Sy de Tivaouane, j'ai poursuivi mes études à Thiès. J'y ai préparé un **BTS en management des produits et services culturels**. Cette formation a renforcé mon intérêt pour la culture, la valorisation des talents, la gestion de projets et la promotion des initiatives culturelles.",
+    "Pour élargir mes compétences, j'ai rejoint **Sonatel Academy**, l'École du Code à Dakar, où je suis une formation de **référent digital**. J'y développe des compétences en communication digitale, création de contenu, design graphique, production audiovisuelle et gestion de projets numériques.",
+    "Passionné par les nouvelles technologies et les possibilités offertes par le numérique, je m'intéresse à sa capacité à valoriser les talents, à renforcer la visibilité des initiatives et à faire émerger des projets innovants.",
+    "Curieux et créatif, je continue d'apprendre. Je m'investis dans chaque projet avec rigueur, esprit d'équipe et sens de l'organisation. J'associe créativité, réflexion et outils numériques pour concevoir des contenus pertinents et des solutions adaptées aux besoins.",
+    "Je souhaite mettre mes compétences au service de projets innovants, contribuer à la transformation numérique et enrichir mon parcours de nouvelles expériences.",
   ],
   parcours:
-    "Après un baccalauréat L' au lycée Ababacar Sy de Tivaouane, j'ai suivi un BTS en Management des produits et services culturels à Thiès. J'ai ensuite rejoint Sonatel Academy pour me spécialiser dans le digital.",
+    "Après un baccalauréat littéraire au lycée Ababacar Sy de Tivaouane, j'ai suivi un BTS en management des produits et services culturels à Thiès. J'ai ensuite rejoint Sonatel Academy pour me spécialiser dans le numérique.",
   interets: [
     "Numérique et nouvelles technologies",
     "Design graphique",
@@ -50,9 +70,9 @@ export const profil = {
 };
 
 export const seo = {
-  titre: "Ibrahima Ndiaye – Référent Digital | Portfolio",
+  titre: "Ibrahima Ndiaye – Référent digital | Portfolio",
   description:
-    "Portfolio d'Ibrahima Ndiaye, Référent Digital à Dakar : design graphique, community management et production audiovisuelle.",
+    "Portfolio d'Ibrahima Ndiaye, référent digital à Dakar : design graphique, gestion des réseaux sociaux et production audiovisuelle.",
 };
 
 export const liensSociaux: SocialLink[] = [];
@@ -63,13 +83,16 @@ export const competences: SkillCategory[] = [
     { nom: "Adobe Photoshop", icone: "image" },
     { nom: "Figma", icone: "figma" },
   ] },
-  { categorie: "Montage vidéo", competences: [
-    { nom: "Adobe Premiere Pro", icone: "film" },
-    { nom: "DaVinci Resolve", icone: "clapperboard" },
-    { nom: "Wondershare Filmora", icone: "scissors" },
-    { nom: "CapCut", icone: "video" },
-  ] },
-  { categorie: "Community management", competences: [
+  {
+    categorie: "Montage vidéo",
+    competences: [
+      { nom: "CapCut", icone: "capcut" },
+      { nom: "Filmora", icone: "filmora" },
+      { nom: "DaVinci Resolve", icone: "davinci-resolve" },
+      { nom: "Adobe Premiere Pro", icone: "premiere-pro" },
+    ],
+  },
+  { categorie: "Gestion des réseaux sociaux", competences: [
     { nom: "Meta Business Suite", icone: "layout-dashboard" },
     { nom: "Agorapulse", icone: "megaphone" },
     { nom: "Canva", icone: "palette" },
@@ -96,12 +119,12 @@ export const projets: Project[] = [
   {
     slug: "identite-marque-toktok",
     titre: "Identité de marque TOKTOK",
-    contexte: "École du code Sonatel Academy · Juin 2026",
+    contexte: "École du Code Sonatel Academy · juin 2026",
     resume:
-      "Création d'une identité visuelle complète : logo, moodboard et charte graphique, déclinée en supports pour les réseaux sociaux.",
+      "Création d'une identité visuelle complète, avec un logo, une planche d'inspiration et une charte graphique, puis déclinaison sur des supports pour les réseaux sociaux.",
     description: `Création d'une identité visuelle complète pour la marque TOKTOK.
 - Conception du logo
-- Réalisation du moodboard
+- Réalisation de la planche d'inspiration
 - Rédaction de la charte graphique
 - Conception de supports de communication pour les réseaux sociaux`,
     outils: ["Adobe Illustrator", "Adobe Photoshop", "Figma"],
@@ -114,14 +137,14 @@ export const projets: Project[] = [
   {
     slug: "identite-visuelle-joj-dakar-2026",
     titre: "Identité visuelle – JOJ Dakar 2026",
-    contexte: "École du code Sonatel Academy · Juillet 2026",
+    contexte: "École du Code Sonatel Academy · juillet 2026",
     resume:
-      "Conception d'une identité visuelle et d'une charte graphique, appliquées à des affiches, flyers et visuels pour les réseaux sociaux.",
+      "Conception d'une identité visuelle et d'une charte graphique, appliquées à des affiches, des tracts et des visuels pour les réseaux sociaux.",
     description: `Conception d'une identité visuelle autour des Jeux Olympiques de la Jeunesse Dakar 2026.
 - Choix des couleurs, des typographies et des éléments graphiques
 - Élaboration d'une charte graphique
-- Application sur des affiches, des flyers et des visuels pour les réseaux sociaux`,
-    outils: ["Identité visuelle", "Charte graphique", "Affiches et flyers"],
+- Application sur des affiches, des tracts et des visuels pour les réseaux sociaux`,
+    outils: ["Identité visuelle", "Charte graphique", "Affiches et tracts"],
     imageUrl: "/projects/joj-dakar-2026.webp",
     imageAlt: "Logo du projet JOJ Dakar 2026",
     imageFit: "contain",
@@ -152,14 +175,14 @@ export const projets: Project[] = [
 export const experiences: Experience[] = [
   {
     type: "Formation",
-    intitule: "Certificat professionnel de spécialisation en Référent Digital",
-    organisation: "École du code Sonatel Academy", lieu: "Dakar",
+    intitule: "Certificat professionnel de spécialisation en référent digital",
+    organisation: "École du Code Sonatel Academy", lieu: "Dakar",
     periode: "Févr. 2026 – déc. 2026",
     description: "Communication digitale, création de contenu, design graphique et production audiovisuelle.",
   },
   {
     type: "Expérience",
-    intitule: "Community Manager – Designer graphique et monteur vidéo",
+    intitule: "Gestionnaire des réseaux sociaux, designer graphique et monteur vidéo",
     organisation: "ASC DAMELS de Tivaouane (National 1)", lieu: "Tivaouane",
     periode: "Oct. 2025 – juin 2026",
     description: `Membre de la cellule de communication du club, chargé de la création de contenus visuels et audiovisuels pour renforcer sa visibilité.
@@ -170,7 +193,7 @@ export const experiences: Experience[] = [
   },
   {
     type: "Formation",
-    intitule: "BTS Management des produits et services culturels",
+    intitule: "BTS en management des produits et services culturels",
     organisation: "Institut Supérieur d'Enseignement Professionnel de Thiès", lieu: "Thiès",
     periode: "Févr. 2024 – oct. 2025",
   },
@@ -186,7 +209,7 @@ export const experiences: Experience[] = [
   },
   {
     type: "Formation",
-    intitule: "Baccalauréat L'",
+    intitule: "Baccalauréat littéraire",
     organisation: "Lycée Ababacar Sy", lieu: "Tivaouane",
     periode: "Oct. 2022 – juil. 2023",
   },
@@ -200,6 +223,12 @@ export const sections = [
   { id: "contact", label: "Contact" },
 ] as const;
 
-export function whatsappHref(num: string) {
-  return `https://wa.me/${num.replace(/\D/g, "")}`;
-}
+export const initialPortfolioContent = {
+  profil,
+  seo,
+  liensSociaux,
+  competences,
+  projets,
+  experiences,
+  sections,
+};

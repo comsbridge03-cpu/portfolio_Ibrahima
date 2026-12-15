@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { sections } from "@/content/portfolio";
+import { usePortfolioContent } from "@/lib/portfolio-content-context";
 
 // Rail de progression vertical, inspiré de la référence : un point par section.
 export function SectionRail() {
+  const { sections } = usePortfolioContent();
   const [active, setActive] = useState<string>("");
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -11,7 +12,7 @@ export function SectionRail() {
     );
     sections.forEach((s) => { const el = document.getElementById(s.id); if (el) io.observe(el); });
     return () => io.disconnect();
-  }, []);
+  }, [sections]);
   return (
     <nav aria-label="Progression dans la page" className="fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 xl:block">
       <ol className="flex flex-col items-end gap-1 rounded-full border border-border bg-card/90 px-2 py-3 shadow-card backdrop-blur-md">

@@ -14,4 +14,48 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it.each([
+    "/admin",
+    "/admin/login",
+    "/admin/reset-password",
+    "/admin/content",
+    "/admin/resources",
+    "/admin/categories",
+    "/admin/certifications",
+    "/admin/profile-status",
+    "/admin/maintenance",
+  ])("matches the admin route %s", (path) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes(path);
+
+    expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  });
+
+  it("keeps login and password recovery outside the protected dashboard route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    for (const path of ["/admin/login", "/admin/reset-password"]) {
+      const routeIds = router.matchRoutes(path).map((match) => match.routeId);
+      expect(routeIds).not.toContain("/admin/");
+    }
+  });
+
+  it("keeps content management pages out of the protected dashboard index route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    for (const path of [
+      "/admin/content",
+      "/admin/resources",
+      "/admin/categories",
+      "/admin/certifications",
+      "/admin/profile-status",
+      "/admin/maintenance",
+    ]) {
+      const routes = router.matchRoutes(path);
+      expect(routes.at(-1)?.routeId).not.toBe(rootRouteId);
+      expect(routes.some((match) => match.routeId === "/admin/")).toBe(false);
+    }
+  });
 });

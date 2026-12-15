@@ -1,7 +1,8 @@
 import { ArrowUp } from "lucide-react";
-import { liensSociaux, profil } from "@/content/portfolio";
+import { usePortfolioContent } from "@/lib/portfolio-content-context";
 
 export function Footer() {
+  const { liensSociaux, profil } = usePortfolioContent();
   return (
     <footer className="border-t border-footer-accent/70 bg-footer-background text-white">
       <div className="mx-auto flex max-w-[1152px] flex-col gap-6 px-4 py-10 md:flex-row md:items-center md:justify-between md:px-8 lg:px-12">

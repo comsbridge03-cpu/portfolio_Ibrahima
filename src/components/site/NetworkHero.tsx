@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { competences, profil } from "@/content/portfolio";
+import { usePortfolioContent } from "@/lib/portfolio-content-context";
 
 // Motif « réseau de nœuds » inspiré de la référence : le portrait (ou les initiales)
 // au centre, relié à chaque domaine de compétence.
 export function NetworkHero() {
+  const { competences, profil } = usePortfolioContent();
   const [activeNode, setActiveNode] = useState<number | null>(null);
   const n = competences.length;
   const nodes = competences.map((c, i) => {
@@ -66,10 +67,10 @@ export function NetworkHero() {
                 onBlur={() => setActiveNode(null)}
                 onClick={() => setActiveNode((current) => current === i ? null : i)}
               >
-                {p.label === "Community management" ? (
+                {p.label === "Gestion des réseaux sociaux" ? (
                   <span className="network-skill-community">
-                    <span>Community</span>
-                    <span>management</span>
+                    <span>Gestion des</span>
+                    <span>réseaux sociaux</span>
                   </span>
                 ) : p.label}
               </button>

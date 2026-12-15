@@ -20,6 +20,7 @@ import { RichText } from "@/components/site/RichText";
 import { ContactForm } from "@/components/site/ContactForm";
 import { skillIcons } from "@/components/site/icons";
 import { usePortfolioContent, usePublishedProfileStatus } from "@/lib/portfolio-content-context";
+import { CertificationsSection } from "@/components/site/PortfolioHighlights";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -247,9 +248,11 @@ function Index() {
         </ol>
       </Section>
 
+      <CertificationsSection />
+
       <Section
         id="contact"
-        eyebrow="05"
+        eyebrow="06"
         title="Contact"
         intro="Un stage, un emploi ou un projet ? Écrivez-moi, je vous réponds rapidement."
         muted

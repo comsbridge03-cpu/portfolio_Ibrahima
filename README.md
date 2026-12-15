@@ -46,3 +46,5 @@ on conflict (user_id) do nothing;
 ```
 
 Remplacez le placeholder uniquement par l’adresse d’un compte réellement vérifié. N’accordez jamais le rôle à partir d’une valeur envoyée par le navigateur. Ajoutez également l’URL `/admin/reset-password` aux URL de redirection autorisées pour la réinitialisation.
+
+Depuis `/admin`, gérez les ressources pédagogiques, les certifications, le badge de profil et le mode maintenance. Pour le développement local, copiez `.env.example` vers `.env`, puis renseignez `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY`. Configurez ces mêmes valeurs publiques dans l’environnement de déploiement. Les accès à la base et au stockage restent protégés par les politiques RLS de Supabase; ne placez jamais de clé `service_role` dans les variables du navigateur.

@@ -220,6 +220,7 @@ export const sections = [
   { id: "competences", label: "Compétences" },
   { id: "projets", label: "Projets" },
   { id: "parcours", label: "Parcours" },
+  { id: "certifications", label: "Certifications" },
   { id: "contact", label: "Contact" },
 ] as const;
 

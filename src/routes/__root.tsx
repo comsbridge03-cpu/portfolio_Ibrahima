@@ -9,7 +9,7 @@ import {
   useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -18,6 +18,8 @@ import { Footer } from "@/components/site/Footer";
 import { themeInitScript } from "@/components/site/ThemeToggle";
 import { getPublicPortfolioContent } from "@/lib/portfolio-content.server";
 import { PortfolioContentProvider } from "@/lib/portfolio-content-provider";
+import { readMaintenanceMode } from "@/lib/publicData";
+import { Settings2 } from "lucide-react";
 
 function NotFoundComponent() {
   return (
@@ -145,11 +147,42 @@ function RootComponent() {
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
   const portfolioResult = Route.useLoaderData();
   const router = useRouter();
+  const [maintenance, setMaintenance] = useState<"checking" | "on" | "off">("checking");
+
+  useEffect(() => {
+    if (isAdminRoute) {
+      setMaintenance("off");
+      return;
+    }
+
+    let active = true;
+    setMaintenance("checking");
+    void readMaintenanceMode()
+      .then((enabled) => {
+        if (active) setMaintenance(enabled ? "on" : "off");
+      })
+      .catch((error: unknown) => {
+        console.error("Impossible de charger le mode maintenance.", error);
+        if (active) setMaintenance("off");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isAdminRoute]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {isAdminRoute ? (
         <Outlet />
+      ) : maintenance === "on" ? (
+        <MaintenancePage />
+      ) : maintenance === "checking" ? (
+        <div
+          className="min-h-screen bg-background"
+          aria-busy="true"
+          aria-label="Chargement du portfolio"
+        />
       ) : portfolioResult?.ok ? (
         <PortfolioContentProvider
           content={portfolioResult.content}
@@ -191,5 +224,24 @@ function RootComponent() {
         </main>
       )}
     </QueryClientProvider>
+  );
+}
+
+function MaintenancePage() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-16 text-center">
+      <div className="max-w-lg rounded-3xl border border-border bg-card p-8 shadow-card md:p-12">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-highlight/10 text-highlight">
+          <Settings2 className="h-7 w-7" aria-hidden />
+        </span>
+        <p className="mt-6 text-sm font-semibold uppercase tracking-[.18em] text-highlight">
+          Retour bientôt
+        </p>
+        <h1 className="mt-3 font-heading text-3xl font-bold">Portfolio en maintenance</h1>
+        <p className="mt-3 text-muted-foreground">
+          Le site fait peau neuve. Merci de revenir un peu plus tard.
+        </p>
+      </div>
+    </main>
   );
 }

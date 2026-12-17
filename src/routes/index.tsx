@@ -18,6 +18,8 @@ import { Section } from "@/components/site/Section";
 import { Reveal } from "@/components/site/Reveal";
 import { RichText } from "@/components/site/RichText";
 import { ContactForm } from "@/components/site/ContactForm";
+import { CreationGalleries } from "@/components/site/CreationGalleries";
+import { ProjectCoverImage } from "@/components/site/ProjectGallery";
 import { skillIcons } from "@/components/site/icons";
 import { usePortfolioContent, usePublishedProfileStatus } from "@/lib/portfolio-content-context";
 import { CertificationsSection } from "@/components/site/PortfolioHighlights";
@@ -151,7 +153,12 @@ function Index() {
               <li key={p.slug}>
                 <Reveal className="flex h-full flex-col overflow-hidden rounded-2xl border border-white bg-white/5 shadow-card transition-shadow hover:shadow-card-hover">
                   <div className="h-[calc((100vw-32px)*1.25)] min-h-0 w-full flex-none overflow-hidden bg-project-detail-active p-4 md:h-[calc((100vw-88px)*0.625)] lg:h-[calc((min(100vw,1152px)-144px)*0.416667)]">
-                    {p.imageUrl ? (
+                    {p.coverMediaId ? (
+                      <ProjectCoverImage
+                        project={p}
+                        className={`h-full w-full ${p.imageFit === "contain" ? "bg-white object-contain" : "object-cover"}`}
+                      />
+                    ) : p.imageUrl ? (
                       <img
                         src={p.imageUrl}
                         alt={p.imageAlt ?? p.titre}
@@ -216,6 +223,7 @@ function Index() {
             ))}
           </ul>
         )}
+        <CreationGalleries />
       </Section>
 
       <Section id="parcours" eyebrow="04" title="Expériences et formations">

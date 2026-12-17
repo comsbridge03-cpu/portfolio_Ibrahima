@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { initialPortfolioContent } from "@/content/portfolio";
-import { portfolioContentSchema } from "@/lib/portfolio-schema";
+import { portfolioContentSchema, projectSchema } from "@/lib/portfolio-schema";
 
 describe("portfolio content schema", () => {
   it("accepts the current source content for the explicit first import", () => {
@@ -68,9 +68,51 @@ describe("portfolio content schema", () => {
       ...initialPortfolioContent,
       projets: [initialPortfolioContent.projets[0], initialPortfolioContent.projets[0]],
     };
+    const duplicateProjectIds: unknown = {
+      ...initialPortfolioContent,
+      projets: [
+        { ...initialPortfolioContent.projets[0], id: "shared-project-id" },
+        { ...initialPortfolioContent.projets[1], id: "shared-project-id" },
+      ],
+    };
 
     expect(portfolioContentSchema.safeParse(invalidProject).success).toBe(false);
     expect(portfolioContentSchema.safeParse(invalidSkill).success).toBe(false);
     expect(portfolioContentSchema.safeParse(duplicateProject).success).toBe(false);
+    expect(portfolioContentSchema.safeParse(duplicateProjectIds).success).toBe(false);
+  });
+
+  it("keeps a project gallery scoped to its project and requires a gallery photo for its cover", () => {
+    const project = {
+      ...initialPortfolioContent.projets[0],
+      id: "project-id",
+      gallery: [
+        {
+          id: "photo-1",
+          path: "projects/project-id/photo.jpg",
+          name: "photo.jpg",
+          kind: "photo",
+          mimeType: "image/jpeg",
+          size: 1024,
+          createdAt: "2026-12-15T00:00:00.000Z",
+        },
+      ],
+      coverMediaId: "photo-1",
+    };
+
+    expect(projectSchema.safeParse(project).success).toBe(true);
+    expect(
+      projectSchema.safeParse({
+        ...project,
+        gallery: [{ ...project.gallery[0], path: "projects/another-project/photo.jpg" }],
+      }).success,
+    ).toBe(false);
+    expect(
+      projectSchema.safeParse({
+        ...project,
+        gallery: [{ ...project.gallery[0], path: "projects/project-id/../another/photo.jpg" }],
+      }).success,
+    ).toBe(false);
+    expect(projectSchema.safeParse({ ...project, coverMediaId: "video-1" }).success).toBe(false);
   });
 });

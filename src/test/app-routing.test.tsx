@@ -20,6 +20,7 @@ describe("App routing", () => {
     "/admin/login",
     "/admin/reset-password",
     "/admin/content",
+    "/admin/creations",
     "/admin/resources",
     "/admin/categories",
     "/admin/certifications",
@@ -47,6 +48,7 @@ describe("App routing", () => {
 
     for (const path of [
       "/admin/content",
+      "/admin/creations",
       "/admin/resources",
       "/admin/categories",
       "/admin/certifications",

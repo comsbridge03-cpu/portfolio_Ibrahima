@@ -15,6 +15,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminCertificationsRouteImport } from './routes/admin.certifications'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
+import { Route as AdminCreationsRouteImport } from './routes/admin.creations'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminMaintenanceRouteImport } from './routes/admin.maintenance'
 import { Route as AdminProfileStatusRouteImport } from './routes/admin.profile-status'
@@ -50,6 +51,11 @@ const AdminCertificationsRoute = AdminCertificationsRouteImport.update({
 const AdminContentRoute = AdminContentRouteImport.update({
   id: '/content',
   path: '/content',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCreationsRoute = AdminCreationsRouteImport.update({
+  id: '/creations',
+  path: '/creations',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/certifications': typeof AdminCertificationsRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/creations': typeof AdminCreationsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/maintenance': typeof AdminMaintenanceRoute
   '/admin/profile-status': typeof AdminProfileStatusRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/certifications': typeof AdminCertificationsRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/creations': typeof AdminCreationsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/maintenance': typeof AdminMaintenanceRoute
   '/admin/profile-status': typeof AdminProfileStatusRoute
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/certifications': typeof AdminCertificationsRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/creations': typeof AdminCreationsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/maintenance': typeof AdminMaintenanceRoute
   '/admin/profile-status': typeof AdminProfileStatusRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/certifications'
     | '/admin/content'
+    | '/admin/creations'
     | '/admin/login'
     | '/admin/maintenance'
     | '/admin/profile-status'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/certifications'
     | '/admin/content'
+    | '/admin/creations'
     | '/admin/login'
     | '/admin/maintenance'
     | '/admin/profile-status'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/certifications'
     | '/admin/content'
+    | '/admin/creations'
     | '/admin/login'
     | '/admin/maintenance'
     | '/admin/profile-status'
@@ -219,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContentRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/creations': {
+      id: '/admin/creations'
+      path: '/creations'
+      fullPath: '/admin/creations'
+      preLoaderRoute: typeof AdminCreationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/login': {
       id: '/admin/login'
       path: '/login'
@@ -268,6 +287,7 @@ interface AdminRouteChildren {
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminCertificationsRoute: typeof AdminCertificationsRoute
   AdminContentRoute: typeof AdminContentRoute
+  AdminCreationsRoute: typeof AdminCreationsRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminMaintenanceRoute: typeof AdminMaintenanceRoute
   AdminProfileStatusRoute: typeof AdminProfileStatusRoute
@@ -280,6 +300,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminCertificationsRoute: AdminCertificationsRoute,
   AdminContentRoute: AdminContentRoute,
+  AdminCreationsRoute: AdminCreationsRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminMaintenanceRoute: AdminMaintenanceRoute,
   AdminProfileStatusRoute: AdminProfileStatusRoute,

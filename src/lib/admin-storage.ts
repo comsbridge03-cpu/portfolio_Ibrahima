@@ -1,23 +1,66 @@
 import { getBrowserSupabaseClient } from "./supabase-browser";
 import { getSupabaseConfig } from "./supabase-config";
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const DEFAULT_MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-export function validateStorageFile(file: File) {
-  if (file.size > MAX_FILE_SIZE) {
-    throw new Error("Le fichier dépasse la limite de 10 Mo.");
+export function getStorageUploadErrorMessage(status: number, responseText: string) {
+  let detail = responseText.trim();
+  if (detail) {
+    try {
+      const payload: unknown = JSON.parse(detail);
+      if (payload && typeof payload === "object") {
+        const record = payload as Record<string, unknown>;
+        if (typeof record["message"] === "string") detail = record["message"];
+        else if (typeof record["error"] === "string") detail = record["error"];
+      }
+    } catch {
+      detail = responseText.trim();
+    }
   }
+
+  const normalizedDetail = detail.toLocaleLowerCase();
+  if (
+    normalizedDetail.includes("bucket not found") ||
+    normalizedDetail.includes("bucket does not exist")
+  ) {
+    return "Le bucket Supabase Storage « portfolio-media » n’est pas configuré.";
+  }
+  if (normalizedDetail.includes("is_portfolio_admin")) {
+    return "Une règle RLS de Storage appelle la fonction « is_portfolio_admin », que Supabase ne parvient pas à résoudre. Corrigez la règle pour utiliser public.is_admin(), la fonction d’administration du projet.";
+  }
+  if (normalizedDetail.includes("row-level security") || normalizedDetail.includes("policy")) {
+    return `Les règles de sécurité Supabase Storage refusent cet ajout.${detail ? ` Détail : ${detail.slice(0, 160)}` : ""}`;
+  }
+  if (status === 413 || normalizedDetail.includes("file size")) {
+    return "Le fichier dépasse la limite autorisée par le stockage Supabase.";
+  }
+  return `Le stockage a refusé le téléversement (HTTP ${status}).${detail ? ` ${detail.slice(0, 200)}` : ""}`;
 }
 
-export function createStoragePath(file: File) {
-  const safeName = file.name
+function sanitizeFileName(name: string) {
+  const safeName = name
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-zA-Z0-9._-]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(-120);
 
-  return `${crypto.randomUUID()}/${safeName || "fichier"}`;
+  return safeName || "fichier";
+}
+
+export function validateStorageFile(file: Pick<File, "size">, maxFileSize = DEFAULT_MAX_FILE_SIZE) {
+  if (file.size > maxFileSize) {
+    const maxSizeInMb = Math.floor(maxFileSize / (1024 * 1024));
+    throw new Error(`Le fichier dépasse la limite de ${maxSizeInMb} Mo.`);
+  }
+}
+
+export function createStoragePath(file: File) {
+  return `${crypto.randomUUID()}/${sanitizeFileName(file.name)}`;
+}
+
+export function createFlatStoragePath(folder: string, file: File) {
+  return `${folder}/${crypto.randomUUID()}-${sanitizeFileName(file.name)}`;
 }
 
 export async function uploadAdminFile(
@@ -25,8 +68,10 @@ export async function uploadAdminFile(
   path: string,
   file: File,
   onProgress: (progress: number) => void,
+  maxFileSize = DEFAULT_MAX_FILE_SIZE,
+  contentType = file.type || "application/octet-stream",
 ) {
-  validateStorageFile(file);
+  validateStorageFile(file, maxFileSize);
 
   const supabase = getBrowserSupabaseClient();
   const { data, error } = await supabase.auth.getSession();
@@ -46,8 +91,8 @@ export async function uploadAdminFile(
     request.open("POST", endpoint);
     request.setRequestHeader("apikey", anonKey);
     request.setRequestHeader("Authorization", `Bearer ${data.session.access_token}`);
-    request.setRequestHeader("Content-Type", file.type || "application/octet-stream");
-    request.setRequestHeader("x-upsert", "true");
+    request.setRequestHeader("Content-Type", contentType);
+    request.setRequestHeader("x-upsert", "false");
     request.upload.onprogress = (event) => {
       if (event.lengthComputable) {
         onProgress(Math.round((event.loaded / event.total) * 100));
@@ -59,7 +104,7 @@ export async function uploadAdminFile(
         resolve();
         return;
       }
-      reject(new Error("Le stockage a refusé le téléversement du fichier."));
+      reject(new Error(getStorageUploadErrorMessage(request.status, request.responseText)));
     };
     request.onerror = () => reject(new Error("Le téléversement a échoué à cause du réseau."));
     request.onabort = () => reject(new Error("Le téléversement a été annulé."));
@@ -75,7 +120,7 @@ export async function removeAdminFiles(bucket: string, paths: Array<string | nul
 
   const { error } = await getBrowserSupabaseClient().storage.from(bucket).remove(storedPaths);
   if (error) {
-    throw new Error("L’enregistrement a été supprimé, mais un fichier n’a pas pu être supprimé.", {
+    throw new Error("Le fichier n’a pas pu être supprimé du stockage.", {
       cause: error,
     });
   }

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Code2, ExternalLink } from "lucide-react";
 import { RichText } from "@/components/site/RichText";
+import { ProjectCoverImage, ProjectGallery } from "@/components/site/ProjectGallery";
 import { getPublicPortfolioContent } from "@/lib/portfolio-content.server";
 import type { PortfolioContent } from "@/lib/portfolio-schema";
 import { usePortfolioContent } from "@/lib/portfolio-content-context";
@@ -74,6 +75,10 @@ function ProjectPage() {
     );
   }
   if (!p) return <ProjectNotFound />;
+  const hasCoverMedia = Boolean(
+    p.coverMediaId &&
+    p.gallery?.some((media) => media.id === p.coverMediaId && media.kind === "photo"),
+  );
 
   return (
     <article className="mx-auto max-w-[1152px] px-4 pb-16 pt-28 md:px-8 md:pb-24 md:pt-32 lg:px-12">
@@ -87,16 +92,24 @@ function ProjectPage() {
       <p className="mt-6 text-sm font-semibold text-secondary">{p.contexte}</p>
       <h1 className="mt-2 text-4xl font-bold md:text-5xl lg:text-[56px]">{p.titre}</h1>
       <p className="mt-4 max-w-[70ch] text-lg text-muted-foreground">{p.resume}</p>
-      {p.imageDetailLayout === "poster" && p.imageUrl ? (
+      {p.imageDetailLayout === "poster" && (hasCoverMedia || p.imageUrl) ? (
         <div className="mt-10 grid items-start gap-10 lg:grid-cols-2">
-          <img
-            src={p.imageUrl}
-            alt={p.imageAlt ?? p.titre}
-            width={p.imageWidth}
-            height={p.imageHeight}
-            fetchPriority="high"
-            className="mx-auto block h-auto max-h-[80vh] w-full max-w-full rounded-2xl border border-border object-contain lg:w-auto"
-          />
+          {hasCoverMedia ? (
+            <ProjectCoverImage
+              project={p}
+              loading="eager"
+              className="mx-auto block h-auto max-h-[80vh] w-full max-w-full rounded-2xl border border-border object-contain lg:w-auto"
+            />
+          ) : (
+            <img
+              src={p.imageUrl}
+              alt={p.imageAlt ?? p.titre}
+              width={p.imageWidth}
+              height={p.imageHeight}
+              fetchPriority="high"
+              className="mx-auto block h-auto max-h-[80vh] w-full max-w-full rounded-2xl border border-border object-contain lg:w-auto"
+            />
+          )}
           <div className="space-y-10">
             <RichText text={p.description} className="space-y-4 text-base md:text-lg" />
             <ProjectDetailsAside project={p} />
@@ -104,8 +117,24 @@ function ProjectPage() {
         </div>
       ) : (
         <>
-          {p.imageUrl &&
-            (p.imageFit === "contain" ? (
+          {hasCoverMedia ? (
+            p.imageFit === "contain" ? (
+              <div className="mt-10 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border bg-[var(--bg-alt)] p-6">
+                <ProjectCoverImage
+                  project={p}
+                  loading="eager"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            ) : (
+              <ProjectCoverImage
+                project={p}
+                loading="eager"
+                className="mt-10 aspect-video w-full rounded-2xl border border-border object-cover"
+              />
+            )
+          ) : p.imageUrl ? (
+            p.imageFit === "contain" ? (
               <div className="mt-10 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border bg-[var(--bg-alt)] p-6">
                 <img
                   src={p.imageUrl}
@@ -123,7 +152,8 @@ function ProjectPage() {
                 fetchPriority="high"
                 className="mt-10 aspect-video w-full rounded-2xl border border-border object-cover"
               />
-            ))}
+            )
+          ) : null}
           <div className="mt-10 grid gap-10 lg:grid-cols-12">
             <RichText
               text={p.description}
@@ -133,6 +163,7 @@ function ProjectPage() {
           </div>
         </>
       )}
+      <ProjectGallery project={p} />
     </article>
   );
 }

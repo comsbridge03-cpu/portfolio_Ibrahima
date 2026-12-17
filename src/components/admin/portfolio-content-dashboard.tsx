@@ -28,6 +28,12 @@ import {
   ContentEditorDialog,
   type ContentEditorField,
 } from "@/components/admin/content-editor-dialog";
+import {
+  ProjectMediaManager,
+  ProjectMediaSelection,
+  type StagedMediaFile,
+} from "@/components/admin/project-media-manager";
+import { ProjectCoverImage } from "@/components/site/ProjectGallery";
 import { initialPortfolioContent } from "@/content/portfolio";
 import {
   experienceSchema,
@@ -40,9 +46,14 @@ import {
   skillCategorySchema,
   skillSchema,
   socialLinkSchema,
+  type Project,
   type PortfolioContent,
 } from "@/lib/portfolio-schema";
+import { removeAdminFiles } from "@/lib/admin-storage";
+import { getErrorMessage } from "@/lib/admin-content";
 import { getBrowserSupabaseClient } from "@/lib/supabase-browser";
+import { PORTFOLIO_MEDIA_BUCKET } from "@/lib/portfolio-media";
+import { uploadProjectMediaFile } from "@/lib/project-media-upload";
 
 const profileFields: ContentEditorField[] = [
   { name: "nom", label: "Nom complet", required: true },
@@ -207,7 +218,7 @@ const tabs = [
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
-type ConfirmAction = { label: string; run: () => Promise<boolean> };
+type ConfirmAction = { label: string; description?: string; run: () => Promise<boolean> };
 
 export function PortfolioContentDashboard() {
   const [content, setContent] = useState<PortfolioContent | null>(null);
@@ -307,8 +318,8 @@ export function PortfolioContentDashboard() {
     return saveContent(update(parsed.data));
   }
 
-  function requestDelete(label: string, run: () => Promise<boolean>) {
-    setConfirmation({ label, run });
+  function requestDelete(label: string, run: () => Promise<boolean>, description?: string) {
+    setConfirmation({ label, ...(description ? { description } : {}), run });
   }
 
   const projectCount = content?.projets.length ?? 0;
@@ -475,8 +486,8 @@ export function PortfolioContentDashboard() {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
             <AlertDialogDescription>
-              Supprimer « {confirmation?.label} » du portfolio public ? Cette action sera
-              enregistrée immédiatement.
+              {confirmation?.description ??
+                `Supprimer « ${confirmation?.label} » du portfolio public ? Cette action sera enregistrée immédiatement.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -512,7 +523,7 @@ interface EditorProps {
 }
 
 interface CollectionEditorProps extends EditorProps {
-  onDelete: (label: string, run: () => Promise<boolean>) => void;
+  onDelete: (label: string, run: () => Promise<boolean>, description?: string) => void;
 }
 
 function ProfileEditor({ content, saving, onSave }: EditorProps) {
@@ -589,10 +600,22 @@ function ProfileEditor({ content, saving, onSave }: EditorProps) {
 function ProjectsEditor({ content, saving, onSave, onDelete }: CollectionEditorProps) {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [deleteWarning, setDeleteWarning] = useState("");
+  const [projectFeedback, setProjectFeedback] = useState("");
+  const [newProjectId, setNewProjectId] = useState<string | null>(null);
+  const [newProjectMedia, setNewProjectMedia] = useState<StagedMediaFile[]>([]);
+  const [newProjectMediaError, setNewProjectMediaError] = useState("");
+  const [newProjectMediaProgress, setNewProjectMediaProgress] = useState<number | null>(null);
+  const [newProjectMediaSaving, setNewProjectMediaSaving] = useState(false);
   const editing = editingIndex === null ? null : content.projets[editingIndex];
 
   function openCreate() {
     setEditingIndex(null);
+    setProjectFeedback("");
+    setNewProjectId(null);
+    setNewProjectMedia([]);
+    setNewProjectMediaError("");
+    setNewProjectMediaProgress(null);
     setFormOpen(true);
   }
 
@@ -601,13 +624,161 @@ function ProjectsEditor({ content, saving, onSave, onDelete }: CollectionEditorP
     setFormOpen(true);
   }
 
+  function handleFormOpenChange(open: boolean) {
+    setFormOpen(open);
+    if (!open) {
+      setNewProjectId(null);
+      setNewProjectMedia([]);
+      setNewProjectMediaError("");
+      setNewProjectMediaProgress(null);
+    }
+  }
+
+  async function saveNewProject(value: Record<string, unknown>) {
+    const result = projectSchema.safeParse(value);
+    if (!result.success) {
+      const issue = result.error.issues[0];
+      setNewProjectMediaError(
+        `Vérifiez le formulaire${issue?.path.length ? ` (${issue.path.join(".")})` : ""} : ${issue?.message ?? "donnée invalide."}`,
+      );
+      return false;
+    }
+
+    setNewProjectMediaSaving(true);
+    setNewProjectMediaError("");
+    setProjectFeedback("");
+    const projectId = newProjectId ?? crypto.randomUUID();
+    const existingProject = content.projets.find(
+      (project) => project.id === projectId || project.slug === projectId,
+    );
+    const projectToSave: Project = {
+      ...result.data,
+      id: projectId,
+      gallery: existingProject?.gallery ?? [],
+      coverMediaId: existingProject?.coverMediaId,
+    };
+    let currentProjects = existingProject
+      ? content.projets.map((project) =>
+          project.id === projectId || project.slug === projectId ? projectToSave : project,
+        )
+      : [...content.projets, projectToSave];
+    let currentProject = projectToSave;
+
+    async function persistProject(updatedProject: Project) {
+      return onSave(projectSchema, updatedProject, (parsed) => {
+        currentProject = parsed;
+        currentProjects = currentProjects.some(
+          (project) => project.id === projectId || project.slug === projectId,
+        )
+          ? currentProjects.map((project) =>
+              project.id === projectId || project.slug === projectId ? parsed : project,
+            )
+          : [...currentProjects, parsed];
+        return { ...content, projets: currentProjects };
+      });
+    }
+
+    try {
+      if (!(await persistProject(projectToSave))) return false;
+      setNewProjectId(projectId);
+
+      if (newProjectMedia.length === 0) {
+        setProjectFeedback("Projet créé et publié.");
+        return true;
+      }
+
+      const totalBytes = newProjectMedia.reduce((total, { file }) => total + file.size, 0);
+      let completedBytes = 0;
+      let uploadedCount = 0;
+      for (const stagedFile of newProjectMedia) {
+        currentProject = await uploadProjectMediaFile(
+          currentProject,
+          stagedFile.file,
+          persistProject,
+          (progress) => {
+            const overallProgress = Math.round(
+              ((completedBytes + (stagedFile.file.size * progress) / 100) / totalBytes) * 100,
+            );
+            setNewProjectMediaProgress(Math.min(100, overallProgress));
+          },
+        );
+        completedBytes += stagedFile.file.size;
+        uploadedCount += 1;
+        setNewProjectMedia((files) => files.filter(({ id }) => id !== stagedFile.id));
+      }
+
+      setProjectFeedback(
+        `Projet créé et ${uploadedCount} média${uploadedCount === 1 ? "" : "s"} envoyé${uploadedCount === 1 ? "" : "s"}.`,
+      );
+      return true;
+    } catch (error) {
+      console.error("Failed to upload media for a newly created project.", error);
+      setNewProjectMediaError(
+        `Le projet est enregistré, mais l’envoi des médias a échoué. ${getErrorMessage(error)}`,
+      );
+      return false;
+    } finally {
+      setNewProjectMediaSaving(false);
+      setNewProjectMediaProgress(null);
+    }
+  }
+
+  async function saveProjectForm(value: Record<string, unknown>) {
+    if (editingIndex === null) return saveNewProject(value);
+
+    return onSave(projectSchema, value, (parsed) => {
+      const currentProject = content.projets[editingIndex];
+      const nextProject: Project = {
+        ...parsed,
+        id: currentProject?.id ?? currentProject?.slug,
+        gallery: currentProject?.gallery ?? [],
+        coverMediaId: currentProject?.coverMediaId,
+      };
+      return {
+        ...content,
+        projets: content.projets.map((project, index) =>
+          index === editingIndex ? nextProject : project,
+        ),
+      };
+    });
+  }
+
+  async function saveProjectMedia(updatedProject: Project) {
+    const projectIndex = content.projets.findIndex((project) =>
+      updatedProject.id
+        ? project.id === updatedProject.id || project.slug === updatedProject.id
+        : project.slug === updatedProject.slug,
+    );
+    if (projectIndex < 0) return false;
+    return onSave(projectSchema, updatedProject, (parsed) => ({
+      ...content,
+      projets: content.projets.map((project, index) => (index === projectIndex ? parsed : project)),
+    }));
+  }
+
   return (
     <div className="space-y-5">
       <EditorHeading
         title="Projets"
-        description={`${content.projets.length} projet${content.projets.length === 1 ? "" : "s"} publié${content.projets.length === 1 ? "" : "s"} sur le portfolio.`}
+        description={`${content.projets.length} projet${content.projets.length === 1 ? "" : "s"} publié${content.projets.length === 1 ? "" : "s"} sur le portfolio. Les modifications sont publiées dès leur enregistrement.`}
         action={<PrimaryButton onClick={openCreate} label="Ajouter un projet" />}
       />
+      {projectFeedback && (
+        <p
+          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+          role="status"
+        >
+          {projectFeedback}
+        </p>
+      )}
+      {deleteWarning && (
+        <p
+          className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+          role="alert"
+        >
+          {deleteWarning}
+        </p>
+      )}
       {content.projets.length ? (
         <div className="grid gap-3 md:grid-cols-2">
           {content.projets.map((project, index) => (
@@ -615,7 +786,12 @@ function ProjectsEditor({ content, saving, onSave, onDelete }: CollectionEditorP
               className="flex gap-4 rounded-xl border border-slate-200 p-4"
               key={project.slug}
             >
-              {project.imageUrl ? (
+              {project.coverMediaId ? (
+                <ProjectCoverImage
+                  project={project}
+                  className="h-20 w-20 shrink-0 rounded-lg bg-slate-100 object-cover"
+                />
+              ) : project.imageUrl ? (
                 <img
                   alt={project.imageAlt ?? ""}
                   className="h-20 w-20 shrink-0 rounded-lg bg-slate-100 object-cover"
@@ -633,16 +809,41 @@ function ProjectsEditor({ content, saving, onSave, onDelete }: CollectionEditorP
                   <button className={secondaryButton} onClick={() => openEdit(index)} type="button">
                     <Pencil aria-hidden className="h-4 w-4" /> Modifier
                   </button>
+                  <ProjectMediaManager project={project} onSaveProject={saveProjectMedia} />
                   <button
                     className={dangerButton}
-                    onClick={() =>
-                      onDelete(project.titre, async () =>
-                        onSave(projectSchema, project, (parsed) => ({
-                          ...content,
-                          projets: content.projets.filter((_, itemIndex) => itemIndex !== index),
-                        })),
-                      )
-                    }
+                    onClick={() => {
+                      setDeleteWarning("");
+                      onDelete(
+                        project.titre,
+                        async () => {
+                          const saved = await onSave(projectSchema, project, () => ({
+                            ...content,
+                            projets: content.projets.filter((_, itemIndex) => itemIndex !== index),
+                          }));
+                          if (!saved) return false;
+
+                          const mediaPaths = (project.gallery ?? []).map((media) => media.path);
+                          if (mediaPaths.length) {
+                            try {
+                              await removeAdminFiles(PORTFOLIO_MEDIA_BUCKET, mediaPaths);
+                            } catch (error) {
+                              console.error(
+                                "Deleted project content but failed to remove its media files.",
+                                error,
+                              );
+                              setDeleteWarning(
+                                `Le projet a été supprimé, mais ${mediaPaths.length} fichier${mediaPaths.length === 1 ? "" : "s"} n’a pas pu être supprimé de Supabase Storage.`,
+                              );
+                            }
+                          }
+                          return true;
+                        },
+                        (project.gallery?.length ?? 0) > 0
+                          ? `Supprimer « ${project.titre} » et ses ${project.gallery?.length} média${project.gallery?.length === 1 ? "" : "s"} du portfolio public ? Cette action sera enregistrée immédiatement.`
+                          : undefined,
+                      );
+                    }}
                     type="button"
                   >
                     <Trash2 aria-hidden className="h-4 w-4" /> Supprimer
@@ -662,20 +863,34 @@ function ProjectsEditor({ content, saving, onSave, onDelete }: CollectionEditorP
         description="Renseignez les champs qui seront affichés sur la page du projet."
         fields={projectFields}
         initialValues={editing ?? emptyProject}
-        saving={saving}
-        onOpenChange={setFormOpen}
-        onSave={(value) =>
-          onSave(projectSchema, value, (parsed) => ({
-            ...content,
-            projets:
-              editingIndex === null
-                ? [...content.projets, parsed]
-                : content.projets.map((project, index) =>
-                    index === editingIndex ? parsed : project,
-                  ),
-          }))
-        }
-      />
+        saving={saving || newProjectMediaSaving}
+        onOpenChange={handleFormOpenChange}
+        onSave={saveProjectForm}
+      >
+        {editingIndex === null && (
+          <div className="space-y-3 rounded-xl border border-slate-200 p-4">
+            <ProjectMediaSelection
+              addButtonLabel="Ajouter des photos et vidéos"
+              description="Les fichiers seront envoyés après l’enregistrement du projet."
+              disabled={saving || newProjectMediaSaving}
+              heading="Galerie médias"
+              onError={setNewProjectMediaError}
+              onSelectedFilesChange={setNewProjectMedia}
+              projectTitle="Nouveau projet"
+              selectedFiles={newProjectMedia}
+              uploadProgress={newProjectMediaProgress}
+            />
+            {newProjectMediaError && (
+              <p
+                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+                role="alert"
+              >
+                {newProjectMediaError}
+              </p>
+            )}
+          </div>
+        )}
+      </ContentEditorDialog>
     </div>
   );
 }

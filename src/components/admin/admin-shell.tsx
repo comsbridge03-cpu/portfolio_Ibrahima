@@ -8,6 +8,7 @@ import {
   Gauge,
   LayoutDashboard,
   LogOut,
+  Images,
   Settings,
   Tags,
 } from "lucide-react";
@@ -17,6 +18,7 @@ import { getBrowserSupabaseClient } from "@/lib/supabase-browser";
 const navigation = [
   { to: "/admin", label: "Tableau de bord", icon: LayoutDashboard, id: "dashboard" },
   { to: "/admin/content", label: "Contenu du portfolio", icon: FileText, id: "content" },
+  { to: "/admin/creations", label: "Mes créations", icon: Images, id: "creations" },
   { to: "/admin/resources", label: "Ressources", icon: BookOpen, id: "resources" },
   { to: "/admin/categories", label: "Catégories", icon: Tags, id: "categories" },
   { to: "/admin/certifications", label: "Certifications", icon: Award, id: "certifications" },

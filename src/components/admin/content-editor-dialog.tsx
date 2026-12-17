@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import {
   Dialog,
@@ -27,6 +27,7 @@ interface ContentEditorDialogProps {
   fields: ContentEditorField[];
   initialValues: Record<string, unknown>;
   saving: boolean;
+  children?: ReactNode;
   onOpenChange: (open: boolean) => void;
   onSave: (value: Record<string, unknown>) => Promise<boolean>;
 }
@@ -38,6 +39,7 @@ export function ContentEditorDialog({
   fields,
   initialValues,
   saving,
+  children,
   onOpenChange,
   onSave,
 }: ContentEditorDialogProps) {
@@ -160,6 +162,7 @@ export function ContentEditorDialog({
               );
             })}
           </div>
+          {children}
           <DialogFooter className="gap-2 border-t border-slate-100 pt-4">
             <button
               className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"

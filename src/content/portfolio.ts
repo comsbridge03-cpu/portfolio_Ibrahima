@@ -1,4 +1,6 @@
 // Données initiales d’import. Le site public lit le contenu courant depuis Supabase.
+import type { Project } from "@/lib/portfolio-schema";
+
 export type IconName =
   | "pen-tool"
   | "image"
@@ -27,12 +29,7 @@ export type IconName =
 
 export interface Skill { nom: string; icone: IconName; niveau?: "Débutant" | "Intermédiaire" | "Avancé" }
 export interface SkillCategory { categorie: string; competences: Skill[] }
-export interface Project {
-  slug: string; titre: string; contexte: string; resume: string; description: string;
-  outils: string[]; competences?: string[]; imageUrl?: string; imageAlt?: string; imageFit?: "contain";
-  imageWidth?: number; imageHeight?: number; demoUrl?: string; codeUrl?: string;
-  imageDetailLayout?: "poster";
-}
+export type { Project };
 export interface Experience {
   type: "Formation" | "Expérience"; intitule: string; organisation: string; lieu: string;
   periode: string; description?: string;

@@ -190,9 +190,9 @@ export function CreationGalleries() {
     <div className="mt-16 border-t border-white/20 pt-10">
       <h3 className="text-2xl font-bold text-white md:text-3xl">Mes créations</h3>
       <div className="mt-8 space-y-12">
-        <section aria-labelledby="portfolio-photos-heading">
-          <h4 className="text-xl font-semibold text-white" id="portfolio-photos-heading">
-            Photographie
+        <section aria-labelledby="portfolio-design-heading">
+          <h4 className="text-xl font-semibold text-white" id="portfolio-design-heading">
+            Design
           </h4>
           {errorMessage ? (
             <p className="mt-4 text-sm text-white/75" role="alert">

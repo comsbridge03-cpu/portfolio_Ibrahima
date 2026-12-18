@@ -3,13 +3,20 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProjectMediaManager } from "@/components/admin/project-media-manager";
+import { CreationGalleries } from "@/components/site/CreationGalleries";
 import { ProjectGallery } from "@/components/site/ProjectGallery";
 import type { Project } from "@/lib/portfolio-schema";
 
-const { uploadAdminFileMock, removeAdminFilesMock, getProjectMediaUrlMock } = vi.hoisted(() => ({
+const {
+  uploadAdminFileMock,
+  removeAdminFilesMock,
+  getProjectMediaUrlMock,
+  listPortfolioMediaMock,
+} = vi.hoisted(() => ({
   uploadAdminFileMock: vi.fn(),
   removeAdminFilesMock: vi.fn(),
   getProjectMediaUrlMock: vi.fn(),
+  listPortfolioMediaMock: vi.fn(),
 }));
 
 vi.mock("@/lib/admin-storage", () => ({
@@ -25,6 +32,8 @@ vi.mock("@/lib/portfolio-media", () => ({
   getPortfolioMediaMimeType: (file: File) => file.type,
   getProjectMediaLabel: (media: { alt?: string; name: string }) => media.alt || media.name,
   getProjectMediaUrl: getProjectMediaUrlMock,
+  getPortfolioMediaLabel: (name: string) => name,
+  listPortfolioMedia: listPortfolioMediaMock,
   validatePortfolioMediaFile: vi.fn(),
 }));
 
@@ -72,6 +81,7 @@ describe("project media management and galleries", () => {
     getProjectMediaUrlMock.mockImplementation(
       async (path: string) => `https://storage.example/${path}`,
     );
+    listPortfolioMediaMock.mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -252,5 +262,48 @@ describe("project media management and galleries", () => {
       "src",
       "https://storage.example/projects/project-id/photo.jpg",
     );
+  });
+
+  it("opens the creation gallery with zoom controls and touch navigation", async () => {
+    listPortfolioMediaMock.mockImplementation(async (kind: string) =>
+      kind === "photos"
+        ? [
+            {
+              name: "creation-one.jpg",
+              path: "photos/creation-one.jpg",
+              url: "https://storage.example/photos/creation-one.jpg",
+              createdAt: null,
+            },
+            {
+              name: "creation-two.jpg",
+              path: "photos/creation-two.jpg",
+              url: "https://storage.example/photos/creation-two.jpg",
+              createdAt: null,
+            },
+          ]
+        : [],
+    );
+    render(<CreationGalleries />);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Ouvrir creation-one.jpg en plein écran" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    const image = within(dialog).getByRole("img", { name: "creation-one.jpg" });
+    expect(image).toHaveStyle({ transform: "translate(0px, 0px) scale(1)" });
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Agrandir le zoom" }));
+    expect(image).toHaveStyle({ transform: "translate(0px, 0px) scale(1.25)" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Création suivante" }));
+    expect(within(dialog).getByRole("img", { name: "creation-two.jpg" })).toBeInTheDocument();
+
+    const stage = within(dialog).getByRole("group", { name: "Navigation de la galerie" });
+    const startTouch = { clientX: 240, clientY: 100 };
+    fireEvent.touchStart(stage, { changedTouches: [startTouch], touches: [startTouch] });
+    fireEvent.touchEnd(stage, {
+      changedTouches: [{ clientX: 80, clientY: 104 }],
+      touches: [],
+    });
+    expect(within(dialog).getByRole("img", { name: "creation-one.jpg" })).toBeInTheDocument();
   });
 });

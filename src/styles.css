@@ -330,6 +330,10 @@
     padding: 0.35rem 0.5rem;
     font-size: 0.6875rem;
   }
+  .network-skill-orbit,
+  .network-skill-counter {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -349,5 +353,153 @@
   .network-skill,
   .network-node.is-active .network-link {
     transition-duration: 1ms;
+  }
+}
+
+.creation-gallery-item {
+  min-width: 0;
+  transform: translateZ(0);
+}
+.creation-lightbox {
+  inset: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+  width: auto;
+  height: auto;
+  translate: 0 0;
+}
+.creation-gallery-item.is-visible {
+  animation: creation-gallery-enter 620ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.creation-artwork {
+  display: block;
+  transition:
+    transform 280ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    border-color 280ms ease,
+    box-shadow 280ms ease;
+}
+.creation-artwork-frame {
+  aspect-ratio: 4 / 3;
+  background: color-mix(in oklch, var(--background) 78%, oklch(0 0 0));
+}
+.creation-artwork-image {
+  transition: transform 650ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.creation-lightbox-image {
+  animation: creation-lightbox-enter 420ms ease-out both;
+  max-height: 100%;
+  transition: transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+.creation-lightbox-image.is-panning {
+  transition: none;
+}
+.creation-lightbox-nav,
+.creation-lightbox-control {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid oklch(1 0 0 / 16%);
+  border-radius: 9999px;
+  background: oklch(0.12 0.01 265 / 72%);
+  color: white;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    opacity 180ms ease;
+}
+.creation-lightbox-nav {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.creation-lightbox-control {
+  position: relative;
+}
+.creation-lightbox-nav:hover,
+.creation-lightbox-control:hover:not(:disabled) {
+  border-color: oklch(1 0 0 / 40%);
+  background: oklch(0.22 0.02 265 / 90%);
+}
+.creation-lightbox-nav:active,
+.creation-lightbox-control:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.creation-lightbox-nav:active {
+  transform: translateY(-50%) scale(0.94);
+}
+.creation-lightbox-control:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+@keyframes creation-gallery-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes creation-lightbox-enter {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes creation-artwork-parallax {
+  from {
+    translate: 0 2%;
+  }
+  to {
+    translate: 0 -2%;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .creation-artwork:hover {
+    transform: translateY(-4px);
+    border-color: oklch(1 0 0 / 42%);
+    box-shadow: 0 16px 36px oklch(0 0 0 / 24%);
+  }
+  .creation-artwork:hover .creation-artwork-image {
+    transform: scale(1.04);
+  }
+}
+@supports (animation-timeline: view()) and (animation-range: entry 0% exit 100%) {
+  .creation-artwork-image {
+    animation: creation-artwork-parallax linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .creation-gallery-item.is-visible {
+    animation: none;
+  }
+  .creation-artwork-image,
+  .creation-lightbox {
+    animation: none !important;
+  }
+  .creation-artwork,
+  .creation-artwork-image,
+  .creation-lightbox-image,
+  .creation-lightbox-nav,
+  .creation-lightbox-control {
+    transition: none;
+  }
+  .creation-lightbox-image {
+    animation: none;
+  }
+  .creation-lightbox-nav:active,
+  .creation-lightbox-control:active:not(:disabled) {
+    transform: none;
   }
 }

@@ -378,11 +378,7 @@
     box-shadow 280ms ease;
 }
 .creation-artwork-frame {
-  aspect-ratio: 4 / 3;
   background: color-mix(in oklch, var(--background) 78%, oklch(0 0 0));
-}
-.creation-artwork-image {
-  transition: transform 650ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 .creation-lightbox-image {
   animation: creation-lightbox-enter 420ms ease-out both;
@@ -455,41 +451,21 @@
     translate: 0 0;
   }
 }
-@keyframes creation-artwork-parallax {
-  from {
-    translate: 0 2%;
-  }
-  to {
-    translate: 0 -2%;
-  }
-}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .creation-artwork:hover {
     transform: translateY(-4px);
     border-color: oklch(1 0 0 / 42%);
     box-shadow: 0 16px 36px oklch(0 0 0 / 24%);
   }
-  .creation-artwork:hover .creation-artwork-image {
-    transform: scale(1.04);
-  }
-}
-@supports (animation-timeline: view()) and (animation-range: entry 0% exit 100%) {
-  .creation-artwork-image {
-    animation: creation-artwork-parallax linear both;
-    animation-timeline: view();
-    animation-range: entry 0% exit 100%;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .creation-gallery-item.is-visible {
     animation: none;
   }
-  .creation-artwork-image,
   .creation-lightbox {
     animation: none !important;
   }
   .creation-artwork,
-  .creation-artwork-image,
   .creation-lightbox-image,
   .creation-lightbox-nav,
   .creation-lightbox-control {

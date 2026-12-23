@@ -8,13 +8,7 @@ import {
 } from "react";
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
   getPortfolioMediaLabel,
   listPortfolioMedia,
@@ -205,36 +199,30 @@ export function CreationGalleries() {
               className="creation-gallery-grid mt-5 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
               ref={photoGridRef}
             >
-              {photos.map((photo, index) => {
-                const label = getPortfolioMediaLabel(photo.name);
-                return (
-                  <li
-                    className="creation-gallery-item min-w-0"
-                    key={photo.path}
-                    style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }}
+              {photos.map((photo, index) => (
+                <li
+                  className="creation-gallery-item min-w-0 self-start"
+                  key={photo.path}
+                  style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }}
+                >
+                  <button
+                    aria-label={`Ouvrir la photo ${index + 1} en grand format`}
+                    className="creation-artwork block w-full overflow-hidden rounded-2xl border border-white/20 bg-white/[0.04] shadow-lg shadow-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                    onClick={() => setSelectedIndex(index)}
+                    type="button"
                   >
-                    <button
-                      aria-label={`Ouvrir ${label} en plein écran`}
-                      className="creation-artwork group w-full overflow-hidden rounded-2xl border border-white/20 bg-white/[0.04] text-left text-white shadow-lg shadow-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-                      onClick={() => setSelectedIndex(index)}
-                      type="button"
-                    >
-                      <span className="creation-artwork-frame block overflow-hidden">
-                        <img
-                          alt=""
-                          className="creation-artwork-image block h-full w-full object-contain"
-                          decoding="async"
-                          loading="lazy"
-                          src={photo.url}
-                        />
-                      </span>
-                      <span className="block truncate px-4 py-3 text-sm font-medium text-white/85">
-                        {label}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
+                    <span className="creation-artwork-frame block overflow-hidden">
+                      <img
+                        alt=""
+                        className="creation-artwork-image block h-auto w-full object-contain"
+                        decoding="async"
+                        loading="lazy"
+                        src={photo.url}
+                      />
+                    </span>
+                  </button>
+                </li>
+              ))}
             </ul>
           ) : (
             <p className="mt-4 text-sm text-white/75">Aucune photo publiée pour le moment.</p>
@@ -287,20 +275,10 @@ export function CreationGalleries() {
         >
           {selectedPhoto && (
             <>
-              <DialogHeader className="flex-row items-center justify-between gap-3 px-4 py-3 pr-16 text-left sm:px-6 sm:py-4">
-                <div className="min-w-0">
-                  <DialogTitle className="truncate text-sm font-medium text-white/90">
-                    {getPortfolioMediaLabel(selectedPhoto.name)}
-                  </DialogTitle>
-                  <DialogDescription className="sr-only">
-                    Création {selectedIndex! + 1} sur {photos.length}. Utilisez les flèches du
-                    clavier ou balayez pour parcourir la galerie.
-                  </DialogDescription>
-                </div>
-                <span aria-live="polite" className="shrink-0 text-xs tabular-nums text-white/60">
-                  {selectedIndex! + 1} / {photos.length}
-                </span>
-              </DialogHeader>
+              <DialogTitle className="sr-only">Aperçu des photos</DialogTitle>
+              <DialogDescription className="sr-only">
+                Utilisez les flèches du clavier ou balayez pour parcourir la galerie.
+              </DialogDescription>
 
               <div
                 aria-label="Navigation de la galerie"
@@ -338,7 +316,7 @@ export function CreationGalleries() {
                   </>
                 )}
                 <img
-                  alt={getPortfolioMediaLabel(selectedPhoto.name)}
+                  alt={`Photo ${selectedIndex! + 1}`}
                   className={`creation-lightbox-image max-h-full max-w-full select-none object-contain ${zoom > 1 ? "cursor-grab" : ""} ${isPanning ? "is-panning cursor-grabbing" : ""}`}
                   draggable={false}
                   key={selectedPhoto.path}
@@ -365,10 +343,7 @@ export function CreationGalleries() {
                 >
                   <ZoomOut aria-hidden className="size-4" />
                 </button>
-                <span
-                  aria-live="polite"
-                  className="min-w-14 text-center text-xs tabular-nums text-white/70"
-                >
+                <span aria-live="polite" className="sr-only">
                   {Math.round(zoom * 100)} %
                 </span>
                 <button

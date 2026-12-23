@@ -286,16 +286,18 @@ describe("project media management and galleries", () => {
     render(<CreationGalleries />);
 
     fireEvent.click(
-      await screen.findByRole("button", { name: "Ouvrir creation-one.jpg en plein écran" }),
+      await screen.findByRole("button", { name: "Ouvrir la photo 1 en grand format" }),
     );
+    expect(screen.queryByText("creation-one.jpg")).not.toBeInTheDocument();
     const dialog = await screen.findByRole("dialog");
-    const image = within(dialog).getByRole("img", { name: "creation-one.jpg" });
+    expect(within(dialog).queryByText("creation-one.jpg")).not.toBeInTheDocument();
+    const image = within(dialog).getByRole("img", { name: "Photo 1" });
     expect(image).toHaveStyle({ transform: "translate(0px, 0px) scale(1)" });
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Agrandir le zoom" }));
     expect(image).toHaveStyle({ transform: "translate(0px, 0px) scale(1.25)" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Création suivante" }));
-    expect(within(dialog).getByRole("img", { name: "creation-two.jpg" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("img", { name: "Photo 2" })).toBeInTheDocument();
 
     const stage = within(dialog).getByRole("group", { name: "Navigation de la galerie" });
     const startTouch = { clientX: 240, clientY: 100 };
@@ -304,6 +306,6 @@ describe("project media management and galleries", () => {
       changedTouches: [{ clientX: 80, clientY: 104 }],
       touches: [],
     });
-    expect(within(dialog).getByRole("img", { name: "creation-one.jpg" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("img", { name: "Photo 1" })).toBeInTheDocument();
   });
 });

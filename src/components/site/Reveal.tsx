@@ -7,13 +7,21 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
     if (!el) return;
     el.classList.add("reveal");
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
-      }),
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            io.unobserve(e.target);
+          }
+        }),
       { threshold: 0.12 },
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  return <div ref={ref} className={className}>{children}</div>;
+  return (
+    <div ref={ref} className={className}>
+      {children}
+    </div>
+  );
 }

@@ -80,7 +80,8 @@ function ResetAdminPasswordPage() {
         <div className="mt-6 text-center">
           <h1 className="text-3xl font-bold text-slate-900">Nouveau mot de passe</h1>
           <p className="mt-2 text-sm text-slate-600">
-            Choisissez un mot de passe fort d’au moins 12 caractères pour votre compte administrateur.
+            Choisissez un mot de passe fort d’au moins 12 caractères pour votre compte
+            administrateur.
           </p>
         </div>
         <form className="mt-8 space-y-5" onSubmit={handleSubmit}>

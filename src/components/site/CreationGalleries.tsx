@@ -162,20 +162,20 @@ export function CreationGalleries() {
   };
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    if (event.touches.length !== 1) {
+    const touch = event.touches[0];
+    if (event.touches.length !== 1 || !touch) {
       touchStartRef.current = null;
       return;
     }
-    const touch = event.touches[0];
     touchStartRef.current = { x: touch.clientX, y: touch.clientY };
   };
 
   const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
     const start = touchStartRef.current;
     touchStartRef.current = null;
-    if (!start || zoom !== 1 || event.changedTouches.length !== 1) return;
-
     const touch = event.changedTouches[0];
+    if (!start || zoom !== 1 || event.changedTouches.length !== 1 || !touch) return;
+
     const deltaX = touch.clientX - start.x;
     const deltaY = touch.clientY - start.y;
     if (Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;

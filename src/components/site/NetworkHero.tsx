@@ -9,7 +9,7 @@ export function NetworkHero() {
   const n = competences.length;
   const nodes = competences.map((c, i) => {
     const angle = (i / n) * 360;
-    const radians = (angle - 90) * Math.PI / 180;
+    const radians = ((angle - 90) * Math.PI) / 180;
     return {
       label: c.categorie,
       x: 50 + Math.cos(radians) * 40,
@@ -22,12 +22,17 @@ export function NetworkHero() {
   return (
     <div className="network-hero relative mx-auto aspect-square w-full max-w-[440px]">
       <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden>
-        <circle cx="50" cy="50" r="40" fill="none" className="network-ring stroke-border" strokeWidth="0.3" strokeDasharray="1 1.5" />
+        <circle
+          cx="50"
+          cy="50"
+          r="40"
+          fill="none"
+          className="network-ring stroke-border"
+          strokeWidth="0.3"
+          strokeDasharray="1 1.5"
+        />
         {nodes.map((p, i) => (
-          <g
-            key={p.label}
-            className={activeNode === i ? "network-node is-active" : "network-node"}
-          >
+          <g key={p.label} className={activeNode === i ? "network-node is-active" : "network-node"}>
             <line
               x1="50"
               y1="50"
@@ -38,8 +43,20 @@ export function NetworkHero() {
               strokeWidth="0.3"
               style={{ animationDelay: `${0.55 + i * 0.16}s` }}
             />
-            <circle cx={p.x} cy={p.y} r="2.2" className="fill-card stroke-foreground" strokeWidth="0.4" />
-            <circle cx={p.x} cy={p.y} r="0.9" className="node-pulse fill-highlight" style={{ animationDelay: `${i * 0.18}s` }} />
+            <circle
+              cx={p.x}
+              cy={p.y}
+              r="2.2"
+              className="fill-card stroke-foreground"
+              strokeWidth="0.4"
+            />
+            <circle
+              cx={p.x}
+              cy={p.y}
+              r="0.9"
+              className="node-pulse fill-highlight"
+              style={{ animationDelay: `${i * 0.18}s` }}
+            />
           </g>
         ))}
       </svg>
@@ -65,25 +82,39 @@ export function NetworkHero() {
                 }}
                 onFocus={() => setActiveNode(i)}
                 onBlur={() => setActiveNode(null)}
-                onClick={() => setActiveNode((current) => current === i ? null : i)}
+                onClick={() => setActiveNode((current) => (current === i ? null : i))}
               >
                 {p.label === "Gestion des réseaux sociaux" ? (
                   <span className="network-skill-community">
                     <span>Gestion des</span>
                     <span>réseaux sociaux</span>
                   </span>
-                ) : p.label}
+                ) : (
+                  p.label
+                )}
               </button>
             </span>
           </span>
         </div>
       ))}
       <div className="network-center absolute left-1/2 top-1/2 w-[42%] -translate-x-1/2 -translate-y-1/2">
-        <div className="aspect-square overflow-hidden border border-border bg-primary shadow-card-hover" style={{ borderRadius: "50%" }}>
+        <div
+          className="aspect-square overflow-hidden border border-border bg-primary shadow-card-hover"
+          style={{ borderRadius: "50%" }}
+        >
           {profil.photoUrl ? (
-            <img src={profil.photoUrl} alt={profil.photoAlt} className="h-full w-full object-cover object-center" fetchPriority="high" />
+            <img
+              src={profil.photoUrl}
+              alt={profil.photoAlt}
+              className="h-full w-full object-cover object-center"
+              fetchPriority="high"
+            />
           ) : (
-            <div role="img" aria-label={profil.photoAlt} className="flex h-full w-full items-center justify-center font-heading text-5xl font-bold text-primary-foreground">
+            <div
+              role="img"
+              aria-label={profil.photoAlt}
+              className="flex h-full w-full items-center justify-center font-heading text-5xl font-bold text-primary-foreground"
+            >
               {profil.initiales}
             </div>
           )}

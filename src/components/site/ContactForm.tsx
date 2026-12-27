@@ -11,7 +11,8 @@ function validate(v: Record<Field, string>) {
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim()))
     e.email = "Saisissez une adresse e-mail valide, par exemple nom@domaine.com.";
   if (!v.message.trim()) e.message = REQUIRED;
-  else if (v.message.trim().length < 10) e.message = "Votre message doit contenir au moins 10 caractères.";
+  else if (v.message.trim().length < 10)
+    e.message = "Votre message doit contenir au moins 10 caractères.";
   return e;
 }
 
@@ -33,20 +34,33 @@ export function ContactForm() {
   const field = (name: Field, label: string, max: number, type = "text") => {
     const err = errors[name];
     const common = {
-      id: `f-${name}`, name, value: values[name], maxLength: max, required: true,
+      id: `f-${name}`,
+      name,
+      value: values[name],
+      maxLength: max,
+      required: true,
       "aria-invalid": err ? true : undefined,
       "aria-describedby": err ? `f-${name}-err` : undefined,
-      onChange: (e: { target: { value: string } }) => setValues((v) => ({ ...v, [name]: e.target.value })),
-      className: "w-full rounded-lg border border-input bg-card px-3 py-3 text-base text-foreground placeholder:text-muted-foreground",
+      onChange: (e: { target: { value: string } }) =>
+        setValues((v) => ({ ...v, [name]: e.target.value })),
+      className:
+        "w-full rounded-lg border border-input bg-card px-3 py-3 text-base text-foreground placeholder:text-muted-foreground",
     };
     return (
       <div>
         <label htmlFor={`f-${name}`} className="mb-1 block text-sm font-medium">
           {label} <span className="text-muted-foreground">(obligatoire)</span>
         </label>
-        {name === "message" ? <textarea rows={5} {...common} /> : <input type={type} autoComplete={name === "nom" ? "name" : "email"} {...common} />}
+        {name === "message" ? (
+          <textarea rows={5} {...common} />
+        ) : (
+          <input type={type} autoComplete={name === "nom" ? "name" : "email"} {...common} />
+        )}
         {err && (
-          <p id={`f-${name}-err`} className="mt-1 flex items-center gap-1.5 text-sm text-destructive">
+          <p
+            id={`f-${name}-err`}
+            className="mt-1 flex items-center gap-1.5 text-sm text-destructive"
+          >
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden /> {err}
           </p>
         )}
@@ -55,7 +69,11 @@ export function ContactForm() {
   };
 
   return (
-    <form noValidate onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-card">
+    <form
+      noValidate
+      onSubmit={onSubmit}
+      className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-card"
+    >
       {field("nom", "Nom", 100)}
       {field("email", "E-mail", 200, "email")}
       {field("message", "Message", 2000)}

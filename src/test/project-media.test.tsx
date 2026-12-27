@@ -308,4 +308,23 @@ describe("project media management and galleries", () => {
     });
     expect(within(dialog).getByRole("img", { name: "Photo 1" })).toBeInTheDocument();
   });
+
+  it("shows a short design selection by default and lets visitors expand it", async () => {
+    listPortfolioMediaMock.mockImplementation(async (kind: string) =>
+      kind === "photos"
+        ? Array.from({ length: 8 }, (_, index) => ({
+            name: `creation-${index + 1}.jpg`,
+            path: `photos/creation-${index + 1}.jpg`,
+            url: `https://storage.example/photos/creation-${index + 1}.jpg`,
+            createdAt: null,
+          }))
+        : [],
+    );
+    render(<CreationGalleries />);
+
+    expect(await screen.findAllByRole("button", { name: /Ouvrir la photo/ })).toHaveLength(6);
+    expect(screen.queryByText("creation-1.jpg")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Voir les 8 créations" }));
+    expect(screen.getAllByRole("button", { name: /Ouvrir la photo/ })).toHaveLength(8);
+  });
 });

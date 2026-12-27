@@ -1,17 +1,17 @@
 import type { ReactNode } from "react";
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
-  Briefcase,
   Code2,
   Download,
   ExternalLink,
-  GraduationCap,
   ImageIcon,
   Mail,
   MapPin,
   MessageCircle,
 } from "lucide-react";
+import { services } from "@/content/portfolio";
 import { whatsappHref } from "@/lib/portfolio-utils";
 import { NetworkHero } from "@/components/site/NetworkHero";
 import { Section } from "@/components/site/Section";
@@ -22,7 +22,7 @@ import { CreationGalleries } from "@/components/site/CreationGalleries";
 import { ProjectCoverImage } from "@/components/site/ProjectGallery";
 import { skillIcons } from "@/components/site/icons";
 import { usePortfolioContent, usePublishedProfileStatus } from "@/lib/portfolio-content-context";
-import { CertificationsSection } from "@/components/site/PortfolioHighlights";
+import { CertificationsHighlights } from "@/components/site/PortfolioHighlights";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -34,20 +34,33 @@ const card =
 function Index() {
   const { competences, experiences, liensSociaux, profil, projets } = usePortfolioContent();
   const { status: publishedStatus } = usePublishedProfileStatus();
+  const [showAllProjects, setShowAllProjects] = useState(false);
+  const featuredProjects = showAllProjects ? projets : projets.slice(0, 3);
+  const featuredCompetences = competences.slice(0, 3);
+  const additionalCompetences = competences.slice(3);
+  const highlights = experiences.slice(0, 2);
 
   return (
     <>
-      {/* Hero */}
-      <section className="pt-28 pb-12 md:pt-32 md:pb-16 lg:pb-24">
-        <div className="mx-auto grid max-w-[1152px] items-center gap-12 px-4 md:px-8 lg:grid-cols-12 lg:px-12">
+      <section
+        aria-labelledby="accueil-titre"
+        className="scroll-mt-20 pb-14 pt-28 md:pb-20 md:pt-32 lg:pb-24"
+        id="accueil"
+      >
+        <div className="mx-auto grid max-w-[1152px] items-center gap-8 px-4 md:px-8 lg:grid-cols-12 lg:gap-12 lg:px-12">
           <div className="lg:col-span-7">
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium text-muted-foreground">
-              <MapPin className="h-4 w-4 text-highlight" aria-hidden /> {profil.localisation}
+              <MapPin aria-hidden className="h-4 w-4 text-highlight" /> {profil.localisation}
             </p>
-            <h1 className="mt-6 text-4xl font-bold md:text-5xl lg:text-[56px]">{profil.nom}</h1>
-            <p className="mt-3 font-heading text-xl font-semibold text-primary md:text-2xl">
-              {profil.titre}
+            <p className="mt-8 text-sm font-semibold uppercase tracking-[0.2em] text-secondary">
+              Portfolio · {profil.titre}
             </p>
+            <h1
+              className="mt-3 text-balance text-4xl font-bold tracking-tight md:text-5xl lg:text-[56px]"
+              id="accueil-titre"
+            >
+              {profil.nom}
+            </h1>
             {publishedStatus && (
               <div className="mt-3">
                 <p className="inline-flex items-center gap-2 rounded-full border border-highlight/30 bg-highlight/10 px-3 py-1.5 text-sm font-semibold text-highlight">
@@ -59,100 +72,184 @@ function Index() {
                 )}
               </div>
             )}
-            <p className="mt-5 max-w-[60ch] text-base text-muted-foreground md:text-lg">
+            <p className="mt-5 max-w-[56ch] text-base leading-relaxed text-muted-foreground md:text-lg">
               {profil.accroche}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#projets"
-                className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
               >
-                Voir mes projets <ArrowRight className="h-4 w-4" aria-hidden />
+                Découvrir mes réalisations <ArrowRight aria-hidden className="h-4 w-4" />
               </a>
               <a
                 href="#contact"
-                className="inline-flex h-11 items-center rounded-lg border border-input px-5 font-semibold hover:bg-muted"
+                className="inline-flex min-h-11 items-center rounded-lg border border-input px-5 font-semibold hover:bg-muted"
               >
                 Me contacter
               </a>
             </div>
           </div>
-          <div className="lg:col-span-5">
+          <div className="mx-auto w-full max-w-[380px] lg:col-span-5 lg:max-w-[420px]">
             <NetworkHero />
           </div>
         </div>
       </section>
 
-      <Section id="a-propos" eyebrow="01" title="À propos" muted compact titleFrame>
-        <Reveal className="w-full space-y-4 rounded-2xl border border-white/25 bg-footer-background p-6 text-base text-white shadow-card transition-shadow hover:shadow-card-hover md:space-y-5 md:p-8">
-          {profil.aPropos.map((p) => (
-            <AboutParagraph key={p} text={p} />
-          ))}
-        </Reveal>
+      <Section
+        id="a-propos"
+        eyebrow="01"
+        title="À propos"
+        intro="Un parcours entre culture, communication et création numérique."
+        muted
+      >
+        <div className="grid gap-8 lg:grid-cols-12">
+          <Reveal className="lg:col-span-7">
+            <div className={`${card} h-full`}>
+              <p className="text-lg leading-relaxed">{profil.parcours}</p>
+              {profil.aPropos.length > 1 && (
+                <details className="group mt-5 border-t border-border pt-4">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-semibold text-primary marker:hidden">
+                    Lire mon parcours complet
+                    <ArrowRight
+                      aria-hidden
+                      className="h-4 w-4 rotate-90 transition-transform group-open:-rotate-90"
+                    />
+                  </summary>
+                  <div className="mt-4 space-y-4 text-muted-foreground">
+                    {profil.aPropos.map((paragraph) => (
+                      <AboutParagraph key={paragraph} text={paragraph} />
+                    ))}
+                  </div>
+                </details>
+              )}
+            </div>
+          </Reveal>
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+            {highlights.map((experience) => (
+              <Reveal className={`${card} p-5`} key={experience.intitule}>
+                <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
+                  {experience.type} · {experience.periode}
+                </p>
+                <h3 className="mt-2 text-lg font-semibold">{experience.intitule}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {experience.organisation} · {experience.lieu}
+                </p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+        {experiences.length > 0 && (
+          <details className="group mt-6 rounded-2xl border border-border bg-background px-5">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 font-semibold marker:hidden">
+              Parcours détaillé
+              <ArrowRight
+                aria-hidden
+                className="h-4 w-4 rotate-90 transition-transform group-open:-rotate-90"
+              />
+            </summary>
+            <ol className="space-y-5 border-t border-border py-5">
+              {experiences.map((experience) => (
+                <li
+                  className="grid gap-1 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-5"
+                  key={experience.intitule}
+                >
+                  <p className="text-sm text-muted-foreground">
+                    {experience.periode} · {experience.type}
+                  </p>
+                  <div>
+                    <h3 className="font-semibold">{experience.intitule}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {experience.organisation} · {experience.lieu}
+                    </p>
+                    {experience.description && (
+                      <RichText
+                        className="mt-2 space-y-2 text-sm text-muted-foreground"
+                        text={experience.description}
+                      />
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+        <CertificationsHighlights />
       </Section>
 
       <Section
         id="competences"
         eyebrow="02"
         title="Compétences"
-        intro="Les outils que j'utilise, regroupés par domaine."
+        intro="Trois expertises complémentaires, soutenues par des outils adaptés à chaque projet."
       >
-        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {competences.map((cat, idx) => (
-            <li key={cat.categorie}>
-              <Reveal className={`${card} h-full`}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="text-xl font-semibold">{cat.categorie}</h3>
-                  <span aria-hidden className="font-heading text-sm text-muted-foreground">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <ul className="mt-5 space-y-3">
-                  {cat.competences.map((s) => {
-                    const Icon = skillIcons[s.icone];
-                    return (
-                      <li
-                        key={s.nom}
-                        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3"
-                      >
-                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-primary">
-                          {typeof Icon === "string" ? (
-                            <img src={Icon} alt="" className="h-4 w-4" aria-hidden />
-                          ) : (
-                            <Icon className="h-4 w-4" aria-hidden />
-                          )}
-                        </span>
-                        <span className="min-w-0">{s.nom}</span>
-                        {s.niveau && (
-                          <span className="rounded-lg border border-border px-2 py-0.5 text-xs">
-                            {s.niveau}
-                          </span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Reveal>
-            </li>
+        <div className="grid gap-5 md:grid-cols-3">
+          {featuredCompetences.map((category) => (
+            <Reveal className={`${card} h-full`} key={category.categorie}>
+              <h3 className="text-lg font-semibold">{category.categorie}</h3>
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {category.competences.map((skill) => {
+                  const Icon = skillIcons[skill.icone];
+                  return (
+                    <li
+                      className="inline-flex min-h-9 items-center gap-2 rounded-full bg-muted px-3 text-sm"
+                      key={skill.nom}
+                    >
+                      {typeof Icon === "string" ? (
+                        <img src={Icon} alt="" className="h-4 w-4" aria-hidden />
+                      ) : (
+                        <Icon aria-hidden className="h-4 w-4 text-primary" />
+                      )}
+                      {skill.nom}
+                    </li>
+                  );
+                })}
+              </ul>
+            </Reveal>
           ))}
-        </ul>
+        </div>
+        {additionalCompetences.length > 0 && (
+          <details className="group mt-6 rounded-2xl border border-border bg-card px-5">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 font-semibold marker:hidden">
+              Voir les autres domaines et outils
+              <ArrowRight
+                aria-hidden
+                className="h-4 w-4 rotate-90 transition-transform group-open:-rotate-90"
+              />
+            </summary>
+            <div className="grid gap-5 border-t border-border py-5 md:grid-cols-3">
+              {additionalCompetences.map((category) => (
+                <div key={category.categorie}>
+                  <h3 className="font-semibold">{category.categorie}</h3>
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {category.competences.map((skill) => (
+                      <li className="rounded-full bg-muted px-3 py-1.5 text-sm" key={skill.nom}>
+                        {skill.nom}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
       </Section>
 
       <Section
         id="projets"
         eyebrow="03"
-        title="Projets"
-        intro="Une sélection de projets académiques et personnels."
+        title="Réalisations"
+        intro="Une sélection de projets concrets en design, communication et audiovisuel."
         royal
       >
         {projets.length === 0 ? (
           <p className="text-white/80">Les projets seront bientôt présentés ici.</p>
         ) : (
-          <ul className="grid auto-rows-fr gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {projets.map((p) => (
+          <ul className="grid auto-rows-fr gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {featuredProjects.map((p) => (
               <li key={p.slug}>
-                <Reveal className="flex h-full flex-col overflow-hidden rounded-2xl border border-white bg-white/5 shadow-card transition-shadow hover:shadow-card-hover">
-                  <div className="h-[calc((100vw-32px)*1.25)] min-h-0 w-full flex-none overflow-hidden bg-project-detail-active p-4 md:h-[calc((100vw-88px)*0.625)] lg:h-[calc((min(100vw,1152px)-144px)*0.416667)]">
+                <Reveal className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/20 bg-white/[0.06] shadow-card transition-shadow hover:shadow-card-hover">
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-project-detail-active p-4">
                     {p.coverMediaId ? (
                       <ProjectCoverImage
                         project={p}
@@ -173,10 +270,14 @@ function Index() {
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <p className="text-sm text-white/80">{p.contexte}</p>
+                  <div className="flex flex-1 flex-col p-5">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-white/70">
+                      {p.contexte}
+                    </p>
                     <h3 className="mt-2 text-xl font-semibold text-white">{p.titre}</h3>
-                    <p className="mt-2 line-clamp-3 text-white/80">{p.resume}</p>
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/80">
+                      {p.resume}
+                    </p>
                     <ul className="mt-4 flex flex-wrap gap-2">
                       {p.outils.map((o) => (
                         <li
@@ -223,46 +324,51 @@ function Index() {
             ))}
           </ul>
         )}
+        {projets.length > 3 && (
+          <div className="mt-8 text-center">
+            <button
+              aria-expanded={showAllProjects}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/30 px-5 font-semibold text-white transition-colors hover:bg-white/10"
+              onClick={() => setShowAllProjects((show) => !show)}
+              type="button"
+            >
+              {showAllProjects ? "Réduire la sélection" : "Voir toutes les réalisations"}
+              <ArrowRight
+                aria-hidden
+                className={`h-4 w-4 transition-transform ${showAllProjects ? "-rotate-90" : "rotate-90"}`}
+              />
+            </button>
+          </div>
+        )}
         <CreationGalleries />
       </Section>
 
-      <Section id="parcours" eyebrow="04" title="Expériences et formations">
-        <ol className="relative space-y-8 border-l border-border pl-8 md:ml-4">
-          {experiences.map((e) => {
-            const Icon = e.type === "Formation" ? GraduationCap : Briefcase;
-            return (
-              <li key={e.intitule} className="relative">
-                <span className="absolute -left-[3.05rem] flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-primary shadow-card">
-                  <Icon className="h-4 w-4" aria-hidden />
+      <Section
+        id="services"
+        eyebrow="04"
+        title="Services"
+        intro="Des solutions créatives et concrètes pour faire avancer votre communication."
+      >
+        <ul className="grid gap-5 md:grid-cols-3">
+          {services.map(({ title, description, icon: Icon }) => (
+            <li key={title}>
+              <Reveal className={`${card} h-full`}>
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-highlight/10 text-highlight">
+                  <Icon aria-hidden className="h-6 w-6" />
                 </span>
-                <Reveal className={card}>
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 font-semibold ${e.type === "Formation" ? "bg-secondary text-secondary-foreground" : "bg-highlight text-on-accent"}`}
-                    >
-                      <Icon className="h-3.5 w-3.5" aria-hidden /> {e.type}
-                    </span>
-                    <span className="text-muted-foreground">{e.periode}</span>
-                  </div>
-                  <h3 className="mt-3 text-xl font-semibold md:text-2xl">{e.intitule}</h3>
-                  <p className="mt-1 text-muted-foreground">
-                    {e.organisation} · {e.lieu}
-                  </p>
-                  {e.description && <RichText text={e.description} className="mt-4 space-y-2" />}
-                </Reveal>
-              </li>
-            );
-          })}
-        </ol>
+                <h3 className="mt-5 text-xl font-semibold">{title}</h3>
+                <p className="mt-2 leading-relaxed text-muted-foreground">{description}</p>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
       </Section>
-
-      <CertificationsSection />
 
       <Section
         id="contact"
-        eyebrow="06"
+        eyebrow="05"
         title="Contact"
-        intro="Un stage, un emploi ou un projet ? Écrivez-moi, je vous réponds rapidement."
+        intro="Un projet, une opportunité ou une question ? Échangeons."
         muted
       >
         <div className="grid gap-8 lg:grid-cols-12">
@@ -326,7 +432,7 @@ function AboutParagraph({ text }: { text: string }) {
     <p className="max-w-none">
       {parts.map((part, index) =>
         part.startsWith("**") && part.endsWith("**") ? (
-          <strong key={index} className="font-semibold text-white">
+          <strong key={index} className="font-semibold text-foreground">
             {part.slice(2, -2)}
           </strong>
         ) : (

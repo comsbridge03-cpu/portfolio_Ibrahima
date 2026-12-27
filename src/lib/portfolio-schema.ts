@@ -168,7 +168,16 @@ export const experienceSchema = z.object({
 });
 
 export const sectionSchema = z.object({
-  id: z.enum(["a-propos", "competences", "projets", "parcours", "certifications", "contact"]),
+  id: z.enum([
+    "accueil",
+    "a-propos",
+    "competences",
+    "projets",
+    "services",
+    "parcours",
+    "certifications",
+    "contact",
+  ]),
   label: z.string(),
 });
 

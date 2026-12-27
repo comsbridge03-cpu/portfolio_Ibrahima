@@ -20,6 +20,7 @@ export function CreationGalleries() {
   const [videos, setVideos] = useState<PortfolioMediaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [showAllPhotos, setShowAllPhotos] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -92,6 +93,7 @@ export function CreationGalleries() {
   }, [selectedIndex]);
 
   const selectedPhoto = selectedIndex === null ? null : photos[selectedIndex];
+  const visiblePhotos = showAllPhotos ? photos : photos.slice(0, 6);
 
   const changeZoom = (nextZoom: number) => {
     setZoom(Math.min(3, Math.max(1, nextZoom)));
@@ -199,7 +201,7 @@ export function CreationGalleries() {
               className="creation-gallery-grid mt-5 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
               ref={photoGridRef}
             >
-              {photos.map((photo, index) => (
+              {visiblePhotos.map((photo, index) => (
                 <li
                   className="creation-gallery-item min-w-0 self-start"
                   key={photo.path}
@@ -226,6 +228,20 @@ export function CreationGalleries() {
             </ul>
           ) : (
             <p className="mt-4 text-sm text-white/75">Aucune photo publiée pour le moment.</p>
+          )}
+          {!loading && !errorMessage && photos.length > 6 && (
+            <button
+              aria-expanded={showAllPhotos}
+              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/25 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              onClick={() => setShowAllPhotos((show) => !show)}
+              type="button"
+            >
+              {showAllPhotos ? "Réduire la galerie" : `Voir les ${photos.length} créations`}
+              <ChevronRight
+                aria-hidden
+                className={`size-4 transition-transform ${showAllPhotos ? "-rotate-90" : "rotate-90"}`}
+              />
+            </button>
           )}
         </section>
 

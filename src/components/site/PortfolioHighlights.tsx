@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Award, ExternalLink } from "lucide-react";
-import { Section } from "@/components/site/Section";
 import { readPublishedCertifications, readPublishedProfileStatus } from "@/lib/publicData";
 
 type PublicStatus = { label: string; message: string | null };
@@ -38,7 +37,7 @@ export function ProfileStatusBadge() {
     </div>
   );
 }
-export function CertificationsSection() {
+export function CertificationsHighlights() {
   const [certificates, setCertificates] = useState<PublicCertificate[]>([]);
   useEffect(() => {
     let active = true;
@@ -55,22 +54,15 @@ export function CertificationsSection() {
   }, []);
   if (!certificates.length) return null;
   return (
-    <Section
-      id="certifications"
-      eyebrow="05"
-      title="Certifications"
-      intro="Les certifications et attestations sélectionnées."
-    >
-      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="mt-8 border-t border-border pt-8">
+      <h3 className="text-xl font-semibold">Certifications</h3>
+      <ul className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {certificates.map((certificate) => (
-          <li
-            key={certificate.id}
-            className="rounded-2xl border border-border bg-card p-5 shadow-card"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-highlight/10 text-highlight">
+          <li key={certificate.id} className="rounded-2xl border border-border bg-background p-5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-highlight/10 text-highlight">
               <Award className="h-5 w-5" aria-hidden />
             </span>
-            <h3 className="mt-4 text-lg font-semibold">{certificate.title}</h3>
+            <h4 className="mt-3 font-semibold">{certificate.title}</h4>
             <p className="mt-1 text-sm text-muted-foreground">{certificate.issuer}</p>
             {certificate.issued_on && (
               <p className="mt-2 text-xs text-muted-foreground">
@@ -85,7 +77,7 @@ export function CertificationsSection() {
                 href={certificate.credential_url}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary underline"
+                className="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary underline"
               >
                 <ExternalLink className="h-4 w-4" aria-hidden /> Vérifier la certification
               </a>
@@ -93,6 +85,6 @@ export function CertificationsSection() {
           </li>
         ))}
       </ul>
-    </Section>
+    </div>
   );
 }

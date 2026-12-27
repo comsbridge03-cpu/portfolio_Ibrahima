@@ -8,6 +8,26 @@ describe("portfolio content schema", () => {
     expect(portfolioContentSchema.safeParse(initialPortfolioContent).success).toBe(true);
   });
 
+  it("uses the concise six-destination navigation and still accepts legacy sections", () => {
+    expect(initialPortfolioContent.sections.map(({ id }) => id)).toEqual([
+      "accueil",
+      "a-propos",
+      "competences",
+      "projets",
+      "services",
+      "contact",
+    ]);
+    expect(
+      portfolioContentSchema.safeParse({
+        ...initialPortfolioContent,
+        sections: [
+          { id: "parcours", label: "Parcours" },
+          { id: "certifications", label: "Certifications" },
+        ],
+      }).success,
+    ).toBe(true);
+  });
+
   it("lists the audiovisual tools in the requested order with brand logos", () => {
     const videoTools = initialPortfolioContent.competences.find(
       ({ categorie }) => categorie === "Montage vidéo",

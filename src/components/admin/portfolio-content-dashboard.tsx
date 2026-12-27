@@ -198,10 +198,11 @@ const sectionFields: ContentEditorField[] = [
     type: "select",
     required: true,
     options: [
+      { value: "accueil", label: "Accueil" },
       { value: "a-propos", label: "À propos" },
       { value: "competences", label: "Compétences" },
-      { value: "projets", label: "Projets" },
-      { value: "parcours", label: "Parcours" },
+      { value: "projets", label: "Réalisations" },
+      { value: "services", label: "Services" },
       { value: "contact", label: "Contact" },
     ],
   },
@@ -1277,7 +1278,14 @@ function SectionsEditor({ content, saving, onSave, onDelete }: CollectionEditorP
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const editing = editingIndex === null ? null : content.sections[editingIndex];
-  const sectionIds = ["a-propos", "competences", "projets", "parcours", "contact"] as const;
+  const sectionIds = [
+    "accueil",
+    "a-propos",
+    "competences",
+    "projets",
+    "services",
+    "contact",
+  ] as const;
   const availableSectionFields = sectionFields.map((field) =>
     field.name === "id"
       ? {

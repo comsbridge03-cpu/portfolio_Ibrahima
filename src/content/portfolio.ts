@@ -1,5 +1,6 @@
 // Données initiales d’import. Le site public lit le contenu courant depuis Supabase.
 import type { Project } from "@/lib/portfolio-schema";
+import { Camera, Palette, Share2 } from "lucide-react";
 
 export type IconName =
   | "pen-tool"
@@ -27,14 +28,28 @@ export type IconName =
   | "davinci-resolve"
   | "premiere-pro";
 
-export interface Skill { nom: string; icone: IconName; niveau?: "Débutant" | "Intermédiaire" | "Avancé" }
-export interface SkillCategory { categorie: string; competences: Skill[] }
+export interface Skill {
+  nom: string;
+  icone: IconName;
+  niveau?: "Débutant" | "Intermédiaire" | "Avancé";
+}
+export interface SkillCategory {
+  categorie: string;
+  competences: Skill[];
+}
 export type { Project };
 export interface Experience {
-  type: "Formation" | "Expérience"; intitule: string; organisation: string; lieu: string;
-  periode: string; description?: string;
+  type: "Formation" | "Expérience";
+  intitule: string;
+  organisation: string;
+  lieu: string;
+  periode: string;
+  description?: string;
 }
-export interface SocialLink { nom: string; url: string }
+export interface SocialLink {
+  nom: string;
+  url: string;
+}
 
 export const profil = {
   nom: "Ibrahima Ndiaye",
@@ -75,11 +90,14 @@ export const seo = {
 export const liensSociaux: SocialLink[] = [];
 
 export const competences: SkillCategory[] = [
-  { categorie: "Design graphique", competences: [
-    { nom: "Adobe Illustrator", icone: "pen-tool" },
-    { nom: "Adobe Photoshop", icone: "image" },
-    { nom: "Figma", icone: "figma" },
-  ] },
+  {
+    categorie: "Design graphique",
+    competences: [
+      { nom: "Adobe Illustrator", icone: "pen-tool" },
+      { nom: "Adobe Photoshop", icone: "image" },
+      { nom: "Figma", icone: "figma" },
+    ],
+  },
   {
     categorie: "Montage vidéo",
     competences: [
@@ -89,27 +107,39 @@ export const competences: SkillCategory[] = [
       { nom: "Adobe Premiere Pro", icone: "premiere-pro" },
     ],
   },
-  { categorie: "Gestion des réseaux sociaux", competences: [
-    { nom: "Meta Business Suite", icone: "layout-dashboard" },
-    { nom: "Agorapulse", icone: "megaphone" },
-    { nom: "Canva", icone: "palette" },
-    { nom: "ContentStudio", icone: "calendar-clock" },
-  ] },
-  { categorie: "Marketing digital", competences: [
-    { nom: "Google Analytics", icone: "bar-chart-3" },
-    { nom: "Meta Ads Manager", icone: "target" },
-  ] },
-  { categorie: "Gestion de projet digital", competences: [
-    { nom: "Trello", icone: "kanban" },
-    { nom: "Slack", icone: "message-square" },
-    { nom: "Jira", icone: "list-checks" },
-    { nom: "ClickUp", icone: "check-square" },
-  ] },
-  { categorie: "Bureautique et outils collaboratifs", competences: [
-    { nom: "Suite Microsoft Office", icone: "file-text" },
-    { nom: "Google Workspace", icone: "cloud" },
-    { nom: "Notion", icone: "notebook-pen" },
-  ] },
+  {
+    categorie: "Gestion des réseaux sociaux",
+    competences: [
+      { nom: "Meta Business Suite", icone: "layout-dashboard" },
+      { nom: "Agorapulse", icone: "megaphone" },
+      { nom: "Canva", icone: "palette" },
+      { nom: "ContentStudio", icone: "calendar-clock" },
+    ],
+  },
+  {
+    categorie: "Marketing digital",
+    competences: [
+      { nom: "Google Analytics", icone: "bar-chart-3" },
+      { nom: "Meta Ads Manager", icone: "target" },
+    ],
+  },
+  {
+    categorie: "Gestion de projet digital",
+    competences: [
+      { nom: "Trello", icone: "kanban" },
+      { nom: "Slack", icone: "message-square" },
+      { nom: "Jira", icone: "list-checks" },
+      { nom: "ClickUp", icone: "check-square" },
+    ],
+  },
+  {
+    categorie: "Bureautique et outils collaboratifs",
+    competences: [
+      { nom: "Suite Microsoft Office", icone: "file-text" },
+      { nom: "Google Workspace", icone: "cloud" },
+      { nom: "Notion", icone: "notebook-pen" },
+    ],
+  },
 ];
 
 export const projets: Project[] = [
@@ -201,14 +231,17 @@ export const experiences: Experience[] = [
   {
     type: "Formation",
     intitule: "Certificat professionnel de spécialisation en référent digital",
-    organisation: "École du Code Sonatel Academy", lieu: "Dakar",
+    organisation: "École du Code Sonatel Academy",
+    lieu: "Dakar",
     periode: "Févr. 2026 – déc. 2026",
-    description: "Communication digitale, création de contenu, design graphique et production audiovisuelle.",
+    description:
+      "Communication digitale, création de contenu, design graphique et production audiovisuelle.",
   },
   {
     type: "Expérience",
     intitule: "Gestionnaire des réseaux sociaux, designer graphique et monteur vidéo",
-    organisation: "ASC DAMELS de Tivaouane (National 1)", lieu: "Tivaouane",
+    organisation: "ASC DAMELS de Tivaouane (National 1)",
+    lieu: "Tivaouane",
     periode: "Oct. 2025 – juin 2026",
     description: `Membre de la cellule de communication du club, chargé de la création de contenus visuels et audiovisuels pour renforcer sa visibilité.
 - Gestion et animation des réseaux sociaux du club
@@ -219,13 +252,15 @@ export const experiences: Experience[] = [
   {
     type: "Formation",
     intitule: "BTS en management des produits et services culturels",
-    organisation: "Institut Supérieur d'Enseignement Professionnel de Thiès", lieu: "Thiès",
+    organisation: "Institut Supérieur d'Enseignement Professionnel de Thiès",
+    lieu: "Thiès",
     periode: "Févr. 2024 – oct. 2025",
   },
   {
     type: "Expérience",
     intitule: "Stagiaire",
-    organisation: "Musée d'Art africain Théodore Monod", lieu: "Dakar",
+    organisation: "Musée d'Art africain Théodore Monod",
+    lieu: "Dakar",
     periode: "Déc. 2024 – févr. 2025",
     description: `- Documentation, inventaire et numérisation des photographies d'objets culturels
 - Prises de vue et mise en valeur visuelle des collections
@@ -235,18 +270,40 @@ export const experiences: Experience[] = [
   {
     type: "Formation",
     intitule: "Baccalauréat littéraire",
-    organisation: "Lycée Ababacar Sy", lieu: "Tivaouane",
+    organisation: "Lycée Ababacar Sy",
+    lieu: "Tivaouane",
     periode: "Oct. 2022 – juil. 2023",
   },
 ];
 
 export const sections = [
+  { id: "accueil", label: "Accueil" },
   { id: "a-propos", label: "À propos" },
   { id: "competences", label: "Compétences" },
-  { id: "projets", label: "Projets" },
-  { id: "parcours", label: "Parcours" },
-  { id: "certifications", label: "Certifications" },
+  { id: "projets", label: "Réalisations" },
+  { id: "services", label: "Services" },
   { id: "contact", label: "Contact" },
+] as const;
+
+export const services = [
+  {
+    title: "Design graphique",
+    description:
+      "Identités visuelles, affiches et visuels de communication pensés pour marquer les esprits.",
+    icon: Palette,
+  },
+  {
+    title: "Communication digitale",
+    description:
+      "Création de contenus et animation des réseaux sociaux pour renforcer votre présence en ligne.",
+    icon: Share2,
+  },
+  {
+    title: "Production audiovisuelle",
+    description:
+      "Prises de vue et montage vidéo pour raconter vos projets avec des images soignées.",
+    icon: Camera,
+  },
 ] as const;
 
 export const initialPortfolioContent = {
